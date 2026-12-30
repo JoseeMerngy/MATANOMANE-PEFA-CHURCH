@@ -9,7 +9,8 @@
 body{background:#0a0a0f;color:#fff;padding:18px}
 .box{max-width:760px;margin:auto;background:#12121b;padding:24px;border-radius:8px;border:1px solid #262633;border-top:3px solid #c9a227}
 .logo{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin:0 auto 14px}
-h1,h2{text-align:center}h1 span,h2 span{color:#c9a227}.sub{text-align:center;color:#bbb;margin:8px 0 18px;line-height:1.6}
+h1,h2{text-align:center}h1 span,h2 span{color:#c9a227}
+.sub{text-align:center;color:#bbb;margin:8px 0 18px;line-height:1.6}
 input,textarea,select{width:100%;padding:14px;margin:7px 0;border-radius:4px;border:1px solid #333;background:#0d0d14;color:#fff}
 button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:4px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;text-transform:uppercase}
 button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
@@ -22,7 +23,7 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 <div class="box" id="authBox">
 <img class="logo" src="logo.png">
 <h1>PEFA <span>ADMIN</span></h1>
-<p class="sub">Owner: use your real Gmail to confirm email first time.<br>Other users: username only.</p>
+<p class="sub" id="roleInfo">Checking available roles...</p>
 <div class="tabs">
 <button onclick="showAuth('login')">Login</button>
 <button class="dark" onclick="showAuth('create')">Create Account</button>
@@ -33,16 +34,11 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 <button onclick="login()">Login</button>
 </div>
 <div id="createForm" style="display:none">
-<input id="createUser" placeholder="Real Gmail for Owner">
+<input id="createUser" placeholder="Real Gmail">
 <input id="createPass" type="password" placeholder="Create password">
-<select id="createRole">
-<option value="owner">Owner</option>
-<option value="admin">Admin</option>
-<option value="editor">Editor</option>
-<option value="viewer">Viewer</option>
-</select>
+<select id="createRole"></select>
 <button onclick="createAccount()">Create Account</button>
-<p class="sub">After create, open Gmail and click confirmation link, then come back and Login.</p>
+<p class="sub">After create, open Gmail and click confirmation link, then Login.</p>
 </div>
 <p class="msg" id="msg"></p>
 </div>
@@ -87,21 +83,62 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 const SUPABASE_URL="https://sobndxgcaydmvzfqoytr.supabase.co";
 const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentRole="viewer";
+const LIMITS={owner:2,admin:2,editor:1,viewer:9999};
+const LABELS={owner:"Owner",admin:"Admin",editor:"Editor",viewer:"Viewer"};
+let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0};
+
 function toEmail(v){v=v.trim().toLowerCase();return v.includes("@")?v:v+"@pefa.local";}
-function showAuth(t){loginForm.style.display=t==="login"?"block":"none";createForm.style.display=t==="create"?"block":"none";msg.textContent="";}
+function showAuth(t){
+ loginForm.style.display=t==="login"?"block":"none";
+ createForm.style.display=t==="create"?"block":"none";
+ msg.textContent="";checkRoles();
+}
+async function checkRoles(){
+ const {data,error}=await db.from("church_users").select("role");
+ if(error){roleInfo.textContent="Could not check roles: "+error.message;return;}
+ roleCounts={owner:0,admin:0,editor:0,viewer:0};
+ (data||[]).forEach(u=>{if(roleCounts[u.role]!==undefined)roleCounts[u.role]++;});
+ createRole.innerHTML="";
+ ["owner","admin","editor","viewer"].forEach(role=>{
+   if(roleCounts[role]<LIMITS[role]){
+     let o=document.createElement("option");
+     o.value=role;
+     o.textContent=LABELS[role]+" ("+roleCounts[role]+"/"+LIMITS[role]+")";
+     createRole.appendChild(o);
+   }
+ });
+ roleInfo.innerHTML=
+  "Owners: "+roleCounts.owner+"/2 &nbsp; Admins: "+roleCounts.admin+"/2<br>"+
+  "Editor: "+roleCounts.editor+"/1 &nbsp; Viewers: "+roleCounts.viewer;
+}
 async function createAccount(){
+ await checkRoles();
+ const role=createRole.value;
+ if(!role){msg.textContent="No role available";return;}
+ if(roleCounts[role]>=LIMITS[role]){
+   msg.textContent="We already have maximum "+LABELS[role]+"s";
+   return;
+ }
  const email=toEmail(createUser.value);
- if(email.endsWith("@pefa.local")){msg.textContent="Owner must use real Gmail";return;}
+ if(email.endsWith("@pefa.local")){msg.textContent="Use real Gmail";return;}
  msg.textContent="Creating account...";
- const {data,error}=await db.auth.signUp({email:email,password:createPass.value,options:{emailRedirectTo:location.href}});
+ const {data,error}=await db.auth.signUp({
+   email:email,password:createPass.value,
+   options:{emailRedirectTo:location.href}
+ });
  if(error){msg.textContent=error.message;return;}
- if(data.user){await db.from("church_users").insert({id:data.user.id,username:email,role:createRole.value});}
- msg.textContent="Account created. Open Gmail, click confirmation link, then Login.";
+ if(data.user){
+   const r=await db.from("church_users").insert({id:data.user.id,username:email,role:role});
+   if(r.error){msg.textContent=r.error.message;return;}
+ }
+ msg.textContent="Account created as "+LABELS[role]+". Open Gmail, click confirmation link, then Login.";
+ checkRoles();
 }
 async function login(){
  msg.textContent="Logging in...";
- const {data,error}=await db.auth.signInWithPassword({email:toEmail(loginUser.value),password:loginPass.value});
+ const {data,error}=await db.auth.signInWithPassword({
+   email:toEmail(loginUser.value),password:loginPass.value
+ });
  if(error){msg.textContent=error.message;return;}
  await loadProfile(data.user);
 }
@@ -113,13 +150,13 @@ async function loadProfile(user){
 }
 async function logout(){await db.auth.signOut();location.reload();}
 function canEdit(){return ["owner","admin","editor"].includes(currentRole);}
-function blocked(){dashMsg.textContent="Viewer cannot post.";}
+function blocked(){dashMsg.textContent="Viewer cannot post or delete.";}
 async function addAnnouncement(){if(!canEdit())return blocked();const {error}=await db.from("church_announcements").insert({message:annText.value});dashMsg.textContent=error?error.message:"Announcement posted";annText.value="";}
 async function addEvent(){if(!canEdit())return blocked();const {error}=await db.from("church_events").insert({title:evTitle.value,date_text:evDate.value,description:evDesc.value,image_url:evImg.value});dashMsg.textContent=error?error.message:"Event posted";loadAll();}
 async function addSermon(){if(!canEdit())return blocked();const {error}=await db.from("church_sermons").insert({title:seTitle.value,preacher:sePreacher.value,description:seDesc.value,video_url:seVideo.value,image_url:seImg.value});dashMsg.textContent=error?error.message:"Sermon posted";loadAll();}
 async function addGallery(){if(!canEdit())return blocked();const {error}=await db.from("church_gallery").insert({image_url:gaImg.value,caption:gaCap.value});dashMsg.textContent=error?error.message:"Photo posted";loadAll();}
 async function addTestimony(){if(!canEdit())return blocked();const {error}=await db.from("church_testimonies").insert({name:teName.value,message:teMsg.value});dashMsg.textContent=error?error.message:"Testimony posted";loadAll();}
-async function del(table,id){if(!["owner","admin"].includes(currentRole))return blocked();await db.from(table).delete().eq("id",id);loadAll();}
+async function del(table,id){if(!canEdit())return blocked();await db.from(table).delete().eq("id",id);loadAll();}
 async function loadAll(){
  let e=await db.from("church_events").select("*").order("id",{ascending:false});
  eventList.innerHTML=(e.data||[]).map(x=>`<div class="item">${x.image_url?`<img src="${x.image_url}">`:""}<b>${x.title||""}</b><br>${x.date_text||""}<br>${x.description||""}<button class="red" onclick="del('church_events',${x.id})">Delete</button></div>`).join("");
@@ -130,6 +167,7 @@ async function loadAll(){
  let t=await db.from("church_testimonies").select("*").order("id",{ascending:false});
  testimonyList.innerHTML=(t.data||[]).map(x=>`<div class="item">"${x.message||""}"<br><b>${x.name||""}</b><button class="red" onclick="del('church_testimonies',${x.id})">Delete</button></div>`).join("");
 }
+checkRoles();
 db.auth.getSession().then(async({data})=>{if(data.session)await loadProfile(data.session.user);});
 </script>
 </body></html>
