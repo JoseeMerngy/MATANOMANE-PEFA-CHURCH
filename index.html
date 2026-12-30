@@ -165,7 +165,9 @@ footer{text-align:center;color:#999;padding:28px;border-top:1px solid #222}
 <div id="lightbox" onclick="this.style.display='none'"><img id="lightImg"></div>
 <div class="toast" id="toast"></div>
 <script>
-const SUPABASE_URL="";const SUPABASE_KEY="";const WHATSAPP="254729474986";
+const SUPABASE_URL="https://sobndxgcaydmvzfqoytr.supabase.co";
+const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
+const WHATSAPP="254729474986";
 let db=null,allEvents=[],installPrompt=null;
 const services=[
 {day:0,name:"Sunday School",start:"08:00",end:"10:00"},
@@ -209,8 +211,8 @@ let t=await db.from("church_testimonies").select("*").order("id",{ascending:fals
 if(t.data?.length)testimonyList.innerHTML=t.data.map(x=>`<div class="card">"${x.message||""}"<p class="gold">- ${x.name||""}</p></div>`).join("");
 let a=await db.from("church_announcements").select("*").order("id",{ascending:false}).limit(1);
 if(a.data?.length)announce.textContent=a.data[0].message;}
-if(SUPABASE_URL&&SUPABASE_KEY){db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);loadAll();
+db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);loadAll();
 ["church_events","church_gallery","church_sermons","church_testimonies","church_announcements"].forEach(table=>{
-db.channel(table).on("postgres_changes",{event:"*",schema:"public",table},loadAll).subscribe();});}
+db.channel(table).on("postgres_changes",{event:"*",schema:"public",table},loadAll).subscribe();});
 </script>
 </body></html>
