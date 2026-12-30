@@ -66,11 +66,13 @@ M-Pesa: 0725648824<br>
 <button onclick="go('dashHome')">Dashboard</button>
 <button onclick="go('account')">👤 My Account / Edit Details</button>
 <button onclick="go('users')">People / Manage Users</button>
+<button onclick="go('live')">🔴 Go Live</button>
 <button onclick="go('announcement')">Announcement</button>
 <button onclick="go('events')">Events</button>
 <button onclick="go('sermons')">Sermons</button>
 <button onclick="go('gallery')">Gallery</button>
 <button onclick="go('testimonies')">Testimonies</button>
+<button onclick="installApp()">📲 Install Admin App</button>
 <a class="link" href="index.html">← Back to Website</a>
 <button onclick="logout()">Logout</button>
 </nav>
@@ -96,6 +98,7 @@ M-Pesa: 0725648824<br>
 <button onclick="createAccount()">Create Member Account</button>
 <p class="sub">Members use username only. Admin and Editor are added by Owner only.</p>
 </div>
+<button class="green" onclick="installApp()">📲 Install Admin App</button>
 <p class="msg" id="msg"></p>
 </section>
 
@@ -107,13 +110,25 @@ M-Pesa: 0725648824<br>
 <div class="grid">
 <button onclick="go('account')">My Account</button>
 <button onclick="go('users')">People</button>
+<button class="red" onclick="go('live')">🔴 Go Live</button>
 <button onclick="go('announcement')">Announcement</button>
 <button onclick="go('events')">Events</button>
 <button onclick="go('sermons')">Sermons</button>
 <button onclick="go('gallery')">Gallery</button>
 <button onclick="go('testimonies')">Testimonies</button>
+<button class="green" onclick="installApp()">📲 Install App</button>
 <button class="dark" onclick="logout()">Logout</button>
 </div>
+</section>
+
+<section class="page" id="live">
+<h2>🔴 Go <span>Live</span></h2>
+<p class="sub" id="liveStatus">Checking live status...</p>
+<input id="liveTitle" placeholder="Live title, example Sunday Service">
+<input id="liveUrl" placeholder="Paste YouTube or Facebook live link">
+<button class="red" onclick="startLive()">🔴 START LIVE</button>
+<button class="dark" onclick="stopLive()">⏹ STOP LIVE</button>
+<p class="sub">Start live on YouTube/Facebook first, copy link, paste here, tap START LIVE.</p>
 </section>
 
 <section class="page" id="account">
@@ -204,8 +219,23 @@ const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LIMITS={owner:2,admin:2,editor:1,viewer:9999};
 const LABELS={owner:"Owner",admin:"Admin",editor:"Editor",viewer:"Member"};
-let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,myProfile=null,pageHistory=["auth"];
+let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,myProfile=null,pageHistory=["auth"],installPrompt=null;
 
+window.addEventListener("beforeinstallprompt",e=>{
+ e.preventDefault();
+ installPrompt=e;
+});
+async function installApp(){
+ toggleMenu(false);
+ if(installPrompt){
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+ }else{
+  let t="Open in Chrome, tap ⋮ menu, then Install app / Add to Home screen";
+  msg.textContent=t;dashMsg.textContent=t;
+ }
+}
 function toggleMenu(o){menu.classList.toggle("open",o);overlay.style.display=o?"block":"none";}
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -213,6 +243,7 @@ function showPage(id){
  toggleMenu(false);window.scrollTo(0,0);dashMsg.textContent="";
  backBtn.style.display=(id==="auth"||id==="dashHome")?"none":"block";
  if(id==="users")loadUsers();
+ if(id==="live")loadLive();
 }
 function go(id){
  if(!me && id!=="auth"){toggleMenu(false);msg.textContent="Login first";showPage("auth");pageHistory=["auth"];return;}
@@ -226,6 +257,30 @@ function showAuth(t){
  loginForm.style.display=t==="login"?"block":"none";
  createForm.style.display=t==="create"?"block":"none";
  msg.textContent="";checkRoles();
+}
+async function loadLive(){
+ let {data}=await db.from("church_live").select("*").eq("id",1).single();
+ if(data){
+  liveTitle.value=data.title||"";
+  liveUrl.value=data.live_url||"";
+  liveStatus.textContent=data.is_live?"🔴 LIVE NOW: "+data.title:"Not live";
+ }
+}
+async function startLive(){
+ if(!canEdit())return blocked();
+ if(!liveUrl.value.trim()){dashMsg.textContent="Paste live link first";return;}
+ const {error}=await db.from("church_live").update({
+  is_live:true,title:liveTitle.value||"Church Service Live",
+  live_url:liveUrl.value.trim(),updated_at:new Date().toISOString()
+ }).eq("id",1);
+ dashMsg.textContent=error?error.message:"🔴 You are LIVE on church website";
+ loadLive();
+}
+async function stopLive(){
+ if(!canEdit())return blocked();
+ const {error}=await db.from("church_live").update({is_live:false}).eq("id",1);
+ dashMsg.textContent=error?error.message:"Live stopped";
+ loadLive();
 }
 function fileKind(name){
  name=(name||"").toLowerCase().split("?")[0];
