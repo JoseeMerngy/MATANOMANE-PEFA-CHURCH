@@ -107,6 +107,10 @@ M-Pesa: 0725648824<br>
 <h2>Church <span>Dashboard</span></h2>
 <p class="sub" id="who"></p>
 <div id="notifBox"></div>
+<div class="item" style="text-align:center">
+<p class="sub">People who opened website</p>
+<h1 id="visitCount" style="color:#c9a227;font-size:48px">0</h1>
+</div>
 <div class="grid">
 <button onclick="go('account')">My Account</button>
 <button onclick="go('users')">People</button>
@@ -233,6 +237,10 @@ async function installApp(){
   installPrompt=null;
  }
 }
+async function loadVisitCount(){
+ const {count}=await db.from("church_visits").select("*",{count:"exact",head:true});
+ visitCount.textContent=count||0;
+}
 function toggleMenu(o){menu.classList.toggle("open",o);overlay.style.display=o?"block":"none";}
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
@@ -241,6 +249,7 @@ function showPage(id){
  backBtn.style.display=(id==="auth"||id==="dashHome")?"none":"block";
  if(id==="users")loadUsers();
  if(id==="live")loadLive();
+ if(id==="dashHome")loadVisitCount();
 }
 function go(id){
  if(!me && id!=="auth"){toggleMenu(false);msg.textContent="Login first";showPage("auth");pageHistory=["auth"];return;}
@@ -449,7 +458,7 @@ async function loadProfile(user){
  let n=await db.from("church_notifications").select("*").eq("user_id",user.id).order("id",{ascending:false}).limit(3);
  notifBox.innerHTML=(n.data||[]).map(x=>`<div class="item">${x.message}</div>`).join("");
  pageHistory=["dashHome"];showPage("dashHome");
- loadAll();
+ loadAll();loadVisitCount();
 }
 async function accSave(){
  if(!me)return;
