@@ -23,6 +23,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:50;background:#050508;border-
 .org a{color:#c9a227;text-decoration:none;font-weight:bold}
 #overlay{display:none;position:fixed;inset:0;background:#000a;z-index:90}
 .box{max-width:760px;margin:auto;background:#12121b;padding:24px;border-radius:8px;border:1px solid #262633;border-top:3px solid #c9a227}
+.page{display:none}.page.active{display:block}
 .logoBig{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin:0 auto 14px}
 h1,h2{text-align:center}h1 span,h2 span{color:#c9a227}
 .sub{text-align:center;color:#bbb;margin:8px 0 18px;line-height:1.6}
@@ -31,23 +32,24 @@ label{color:#c9a227;font-weight:bold;font-size:13px;letter-spacing:1px}
 button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:4px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;text-transform:uppercase}
 button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .item{background:#0d0d14;padding:15px;border-radius:6px;margin:10px 0;border-left:3px solid #c9a227;line-height:1.6}
 .item img{width:100%;height:190px;object-fit:cover;border-radius:4px}
-#dash{display:none}.msg{text-align:center;color:#c9a227;margin:12px;line-height:1.6}
+.msg{text-align:center;color:#c9a227;margin:12px;line-height:1.6}
 .userRow{display:flex;justify-content:space-between;background:#0d0d14;padding:14px;border-radius:6px;margin:8px 0;border-left:3px solid #c9a227}
 .userRow b{color:#c9a227;text-transform:uppercase}
-#backBtn{position:fixed;left:16px;bottom:22px;z-index:300;background:#c9a227;color:#000;padding:13px 18px;border-radius:30px;font-weight:bold;text-decoration:none;box-shadow:0 4px 14px #000a}
+#backBtn{display:none;position:fixed;left:16px;bottom:22px;z-index:300;background:#c9a227;color:#000;border:0;width:auto;padding:13px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 14px #000a;cursor:pointer;text-transform:none}
 </style></head>
 <body>
 <header>
 <button class="burger" onclick="toggleMenu(true)">☰</button>
-<div class="logoWrap"><img src="logo.png" alt="PEFA Logo">
+<div class="logoWrap"><img src="logo.png">
 <div class="logo">PEFA ADMIN<br><span>MATANOMANE</span></div></div>
 <a class="waTop" target="_blank" href="https://wa.me/254729474986">WhatsApp</a>
 </header>
 <div id="overlay" onclick="toggleMenu(false)"></div>
 <nav id="menu">
-<img src="logo.png" alt="PEFA Logo">
+<img src="logo.png">
 <h3>PEFA MATANOMANE</h3>
 <div class="org">
 <b style="color:#c9a227">Organization</b><br>
@@ -58,18 +60,21 @@ WhatsApp: <a href="https://wa.me/254729474986">0729474986</a><br>
 M-Pesa: 0725648824<br>
 <a target="_blank" href="https://maps.app.goo.gl/mpDD7aAFzrtdydGB6">Open Location</a>
 </div>
-<button onclick="menuGo('accountBox')">👤 My Account / Edit Details</button>
-<button onclick="menuGo('usersBox')">Manage Users</button>
-<button onclick="menuGo('annBox')">Announcement</button>
-<button onclick="menuGo('eventBox')">Events</button>
-<button onclick="menuGo('sermonBox')">Sermons</button>
-<button onclick="menuGo('galleryBox')">Gallery</button>
-<button onclick="menuGo('testimonyBox')">Testimonies</button>
+<button onclick="go('dashHome')">Dashboard</button>
+<button onclick="go('account')">👤 My Account / Edit Details</button>
+<button onclick="go('users')">Manage Users</button>
+<button onclick="go('announcement')">Announcement</button>
+<button onclick="go('events')">Events</button>
+<button onclick="go('sermons')">Sermons</button>
+<button onclick="go('gallery')">Gallery</button>
+<button onclick="go('testimonies')">Testimonies</button>
 <a class="link" href="index.html">← Back to Website</a>
 <button onclick="logout()">Logout</button>
 </nav>
 
-<div class="box" id="authBox">
+<div class="box">
+<!-- LOGIN PAGE -->
+<section class="page active" id="auth">
 <img class="logoBig" src="logo.png">
 <h1>PEFA <span>ADMIN</span></h1>
 <p class="sub" id="roleInfo">Checking available roles...</p>
@@ -88,47 +93,60 @@ M-Pesa: 0725648824<br>
 <input id="createPass" type="password" placeholder="Create password">
 <select id="createRole"></select>
 <button onclick="createAccount()">Create Account</button>
-<p class="sub">Username will show to Owner. Gmail is only for login.</p>
+<p class="sub">Username shows to Owner. Gmail is only for login.</p>
 </div>
 <p class="msg" id="msg"></p>
-</div>
+</section>
 
-<div class="box" id="dash">
+<!-- DASHBOARD HOME -->
+<section class="page" id="dashHome">
 <img class="logoBig" src="logo.png">
 <h2>Church <span>Dashboard</span></h2>
 <p class="sub" id="who"></p>
+<div class="grid">
+<button onclick="go('account')">My Account</button>
+<button onclick="go('users')">Manage Users</button>
+<button onclick="go('announcement')">Announcement</button>
+<button onclick="go('events')">Events</button>
+<button onclick="go('sermons')">Sermons</button>
+<button onclick="go('gallery')">Gallery</button>
+<button onclick="go('testimonies')">Testimonies</button>
 <button class="dark" onclick="logout()">Logout</button>
+</div>
+</section>
 
-<div id="accountBox">
-<h2 style="margin-top:24px">My <span>Account</span></h2>
+<section class="page" id="account">
+<h2>My <span>Account</span></h2>
 <label>USERNAME</label><input id="accName" placeholder="Username">
 <label>ROLE (cannot change)</label><input id="accRole" disabled>
 <label>NEW PASSWORD (leave empty if not changing)</label><input id="accNewPass" type="password" placeholder="New password">
 <button onclick="accSave()">Save Details</button>
-</div>
+</section>
 
-<div id="usersBox" style="display:none">
-<h2 style="margin-top:24px">Manage <span>Users</span></h2>
+<section class="page" id="users">
+<h2>Manage <span>Users</span></h2>
 <p class="sub" id="userCounts"></p>
 <div id="userList"></div>
-</div>
+</section>
 
-<div id="annBox">
-<h2 style="margin-top:24px">Announcement</h2>
+<section class="page" id="announcement">
+<h2>Announcement</h2>
 <input id="annText" placeholder="Announcement message">
 <button onclick="addAnnouncement()">Post Announcement</button>
-</div>
-<div id="eventBox">
-<h2 style="margin-top:24px">Add Event</h2>
+</section>
+
+<section class="page" id="events">
+<h2>Add <span>Event</span></h2>
 <input id="evTitle" placeholder="Event title">
 <input id="evDate" placeholder="Date and time">
 <textarea id="evDesc" placeholder="Description"></textarea>
 <input id="evImg" placeholder="Image link (optional)">
 <button onclick="addEvent()">Post Event</button>
 <div id="eventList"></div>
-</div>
-<div id="sermonBox">
-<h2 style="margin-top:24px">Add Sermon</h2>
+</section>
+
+<section class="page" id="sermons">
+<h2>Add <span>Sermon</span></h2>
 <input id="seTitle" placeholder="Sermon title">
 <input id="sePreacher" placeholder="Preacher">
 <textarea id="seDesc" placeholder="Description"></textarea>
@@ -136,24 +154,27 @@ M-Pesa: 0725648824<br>
 <input id="seImg" placeholder="Image link (optional)">
 <button onclick="addSermon()">Post Sermon</button>
 <div id="sermonList"></div>
-</div>
-<div id="galleryBox">
-<h2 style="margin-top:24px">Add Gallery Photo</h2>
+</section>
+
+<section class="page" id="gallery">
+<h2>Add <span>Gallery Photo</span></h2>
 <input id="gaImg" placeholder="Image link">
 <input id="gaCap" placeholder="Caption">
 <button onclick="addGallery()">Post Photo</button>
 <div id="galleryList"></div>
-</div>
-<div id="testimonyBox">
-<h2 style="margin-top:24px">Add Testimony</h2>
+</section>
+
+<section class="page" id="testimonies">
+<h2>Add <span>Testimony</span></h2>
 <input id="teName" placeholder="Name">
 <textarea id="teMsg" placeholder="Testimony"></textarea>
 <button onclick="addTestimony()">Post Testimony</button>
 <div id="testimonyList"></div>
-</div>
+</section>
+
 <p class="msg" id="dashMsg"></p>
 </div>
-<a id="backBtn" href="index.html">← Back</a>
+<button id="backBtn" onclick="goBack()">← Back</button>
 
 <script>
 const SUPABASE_URL="https://sobndxgcaydmvzfqoytr.supabase.co";
@@ -161,15 +182,25 @@ const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LIMITS={owner:2,admin:2,editor:1,viewer:9999};
 const LABELS={owner:"Owner",admin:"Admin",editor:"Editor",viewer:"Viewer"};
-let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,myName="";
+let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,pageHistory=["auth"];
 
 function toggleMenu(o){menu.classList.toggle("open",o);overlay.style.display=o?"block":"none";}
-function menuGo(id){
- toggleMenu(false);
- if(dash.style.display!=="block"){msg.textContent="Login first";window.scrollTo(0,0);return;}
- const el=document.getElementById(id);
- if(el&&el.style.display!=="none")el.scrollIntoView({behavior:"smooth"});
- else dashMsg.textContent="Only Owner can see Manage Users";
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ toggleMenu(false);window.scrollTo(0,0);dashMsg.textContent="";
+ backBtn.style.display=(id==="auth"||id==="dashHome")?"none":"block";
+ if(id==="users")loadUsers();
+}
+function go(id){
+ if(!me && id!=="auth"){toggleMenu(false);msg.textContent="Login first";showPage("auth");pageHistory=["auth"];return;}
+ if(id==="users" && currentRole!=="owner"){toggleMenu(false);dashMsg.textContent="Only Owner can see Manage Users";return;}
+ if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);
+ showPage(id);
+}
+function goBack(){
+ pageHistory.pop();
+ showPage(pageHistory[pageHistory.length-1]||"dashHome");
 }
 function toEmail(v){v=v.trim().toLowerCase();return v.includes("@")?v:v+"@pefa.local";}
 function showAuth(t){
@@ -230,11 +261,10 @@ async function loadProfile(user){
  me=user;
  let {data}=await db.from("church_users").select("*").eq("id",user.id).single();
  currentRole=data?.role||"viewer";
- myName=(data?.username||"User").split("@")[0];
+ let myName=(data?.username||"User").split("@")[0];
  who.textContent="Logged in: "+myName+" | Role: "+currentRole;
  accName.value=myName;accRole.value=currentRole;
- authBox.style.display="none";dash.style.display="block";
- if(currentRole==="owner"){usersBox.style.display="block";loadUsers();}
+ pageHistory=["dashHome"];showPage("dashHome");
  loadAll();
 }
 async function accSave(){
@@ -249,7 +279,8 @@ async function accSave(){
    accNewPass.value="";
  }
  dashMsg.textContent="Saved successfully";
- loadProfile(me);
+ let {data}=await db.from("church_users").select("*").eq("id",me.id).single();
+ who.textContent="Logged in: "+accName.value.trim()+" | Role: "+currentRole;
 }
 async function logout(){await db.auth.signOut();location.reload();}
 function canEdit(){return ["owner","admin","editor"].includes(currentRole);}
