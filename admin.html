@@ -3,15 +3,31 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PEFA Admin</title>
 <link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050508">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#0a0a0f;color:#fff;padding:18px}
+body{background:#0a0a0f;color:#fff;padding:84px 18px 90px}
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:#050508;border-bottom:2px solid #c9a227;padding:8px 16px;display:flex;justify-content:space-between;align-items:center}
+.burger{font-size:28px;background:none;border:0;color:#c9a227;cursor:pointer;width:auto;padding:4px 8px;margin:0}
+.logoWrap{display:flex;align-items:center;gap:10px}
+.logoWrap img{width:46px;height:46px;object-fit:cover;border-radius:50%;border:1px solid #c9a227}
+.logo{font-weight:bold;letter-spacing:2px;font-size:13px;line-height:1.4}.logo span{color:#c9a227}
+.waTop{background:#128c4a;color:#fff;padding:10px 14px;border-radius:4px;text-decoration:none;font-weight:bold;font-size:13px}
+#menu{position:fixed;top:0;left:-320px;width:300px;height:100%;background:#0d0d14;z-index:100;transition:.3s;padding:22px;overflow:auto;border-right:2px solid #c9a227}
+#menu.open{left:0}#menu>img{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin-bottom:14px}
+#menu h3{color:#c9a227;margin-bottom:8px}
+#menu button,#menu a.link{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:14px 8px;border-bottom:1px solid #222;font-size:15px;cursor:pointer;text-decoration:none;margin:0;text-transform:none}
+.org{background:#12121b;border:1px solid #262633;border-top:3px solid #c9a227;border-radius:6px;padding:14px;margin:14px 0;line-height:1.7;font-size:14px}
+.org a{color:#c9a227;text-decoration:none;font-weight:bold}
+#overlay{display:none;position:fixed;inset:0;background:#000a;z-index:90}
 .box{max-width:760px;margin:auto;background:#12121b;padding:24px;border-radius:8px;border:1px solid #262633;border-top:3px solid #c9a227}
-.logo{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin:0 auto 14px}
+.logoBig{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin:0 auto 14px}
 h1,h2{text-align:center}h1 span,h2 span{color:#c9a227}
 .sub{text-align:center;color:#bbb;margin:8px 0 18px;line-height:1.6}
 input,textarea,select{width:100%;padding:14px;margin:7px 0;border-radius:4px;border:1px solid #333;background:#0d0d14;color:#fff}
+label{color:#c9a227;font-weight:bold;font-size:13px;letter-spacing:1px}
 button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:4px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;text-transform:uppercase}
 button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -20,10 +36,41 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 #dash{display:none}.msg{text-align:center;color:#c9a227;margin:12px;line-height:1.6}
 .userRow{display:flex;justify-content:space-between;background:#0d0d14;padding:14px;border-radius:6px;margin:8px 0;border-left:3px solid #c9a227}
 .userRow b{color:#c9a227;text-transform:uppercase}
+#backBtn{position:fixed;left:16px;bottom:22px;z-index:300;background:#c9a227;color:#000;padding:13px 18px;border-radius:30px;font-weight:bold;text-decoration:none;box-shadow:0 4px 14px #000a}
 </style></head>
 <body>
+<header>
+<button class="burger" onclick="toggleMenu(true)">☰</button>
+<div class="logoWrap"><img src="logo.png" alt="PEFA Logo">
+<div class="logo">PEFA ADMIN<br><span>MATANOMANE</span></div></div>
+<a class="waTop" target="_blank" href="https://wa.me/254729474986">WhatsApp</a>
+</header>
+<div id="overlay" onclick="toggleMenu(false)"></div>
+<nav id="menu">
+<img src="logo.png" alt="PEFA Logo">
+<h3>PEFA MATANOMANE</h3>
+<div class="org">
+<b style="color:#c9a227">Organization</b><br>
+PEFA Church Matanomane<br>
+Pentecostal Evangelistic Fellowship of Africa<br>
+Malindi South District<br>
+WhatsApp: <a href="https://wa.me/254729474986">0729474986</a><br>
+M-Pesa: 0725648824<br>
+<a target="_blank" href="https://maps.app.goo.gl/mpDD7aAFzrtdydGB6">Open Location</a>
+</div>
+<button onclick="menuGo('accountBox')">👤 My Account / Edit Details</button>
+<button onclick="menuGo('usersBox')">Manage Users</button>
+<button onclick="menuGo('annBox')">Announcement</button>
+<button onclick="menuGo('eventBox')">Events</button>
+<button onclick="menuGo('sermonBox')">Sermons</button>
+<button onclick="menuGo('galleryBox')">Gallery</button>
+<button onclick="menuGo('testimonyBox')">Testimonies</button>
+<a class="link" href="index.html">← Back to Website</a>
+<button onclick="logout()">Logout</button>
+</nav>
+
 <div class="box" id="authBox">
-<img class="logo" src="logo.png">
+<img class="logoBig" src="logo.png">
 <h1>PEFA <span>ADMIN</span></h1>
 <p class="sub" id="roleInfo">Checking available roles...</p>
 <div class="tabs">
@@ -47,10 +94,18 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 </div>
 
 <div class="box" id="dash">
-<img class="logo" src="logo.png">
+<img class="logoBig" src="logo.png">
 <h2>Church <span>Dashboard</span></h2>
 <p class="sub" id="who"></p>
 <button class="dark" onclick="logout()">Logout</button>
+
+<div id="accountBox">
+<h2 style="margin-top:24px">My <span>Account</span></h2>
+<label>USERNAME</label><input id="accName" placeholder="Username">
+<label>ROLE (cannot change)</label><input id="accRole" disabled>
+<label>NEW PASSWORD (leave empty if not changing)</label><input id="accNewPass" type="password" placeholder="New password">
+<button onclick="accSave()">Save Details</button>
+</div>
 
 <div id="usersBox" style="display:none">
 <h2 style="margin-top:24px">Manage <span>Users</span></h2>
@@ -58,9 +113,12 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 <div id="userList"></div>
 </div>
 
+<div id="annBox">
 <h2 style="margin-top:24px">Announcement</h2>
 <input id="annText" placeholder="Announcement message">
 <button onclick="addAnnouncement()">Post Announcement</button>
+</div>
+<div id="eventBox">
 <h2 style="margin-top:24px">Add Event</h2>
 <input id="evTitle" placeholder="Event title">
 <input id="evDate" placeholder="Date and time">
@@ -68,6 +126,8 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 <input id="evImg" placeholder="Image link (optional)">
 <button onclick="addEvent()">Post Event</button>
 <div id="eventList"></div>
+</div>
+<div id="sermonBox">
 <h2 style="margin-top:24px">Add Sermon</h2>
 <input id="seTitle" placeholder="Sermon title">
 <input id="sePreacher" placeholder="Preacher">
@@ -76,18 +136,24 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 <input id="seImg" placeholder="Image link (optional)">
 <button onclick="addSermon()">Post Sermon</button>
 <div id="sermonList"></div>
+</div>
+<div id="galleryBox">
 <h2 style="margin-top:24px">Add Gallery Photo</h2>
 <input id="gaImg" placeholder="Image link">
 <input id="gaCap" placeholder="Caption">
 <button onclick="addGallery()">Post Photo</button>
 <div id="galleryList"></div>
+</div>
+<div id="testimonyBox">
 <h2 style="margin-top:24px">Add Testimony</h2>
 <input id="teName" placeholder="Name">
 <textarea id="teMsg" placeholder="Testimony"></textarea>
 <button onclick="addTestimony()">Post Testimony</button>
 <div id="testimonyList"></div>
+</div>
 <p class="msg" id="dashMsg"></p>
 </div>
+<a id="backBtn" href="index.html">← Back</a>
 
 <script>
 const SUPABASE_URL="https://sobndxgcaydmvzfqoytr.supabase.co";
@@ -95,8 +161,16 @@ const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LIMITS={owner:2,admin:2,editor:1,viewer:9999};
 const LABELS={owner:"Owner",admin:"Admin",editor:"Editor",viewer:"Viewer"};
-let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0};
+let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,myName="";
 
+function toggleMenu(o){menu.classList.toggle("open",o);overlay.style.display=o?"block":"none";}
+function menuGo(id){
+ toggleMenu(false);
+ if(dash.style.display!=="block"){msg.textContent="Login first";window.scrollTo(0,0);return;}
+ const el=document.getElementById(id);
+ if(el&&el.style.display!=="none")el.scrollIntoView({behavior:"smooth"});
+ else dashMsg.textContent="Only Owner can see Manage Users";
+}
 function toEmail(v){v=v.trim().toLowerCase();return v.includes("@")?v:v+"@pefa.local";}
 function showAuth(t){
  loginForm.style.display=t==="login"?"block":"none";
@@ -105,27 +179,23 @@ function showAuth(t){
 }
 async function checkRoles(){
  const {data,error}=await db.from("church_users").select("username,role");
- if(error){roleInfo.textContent="Could not check roles: "+error.message;return data;}
+ if(error){roleInfo.textContent="Could not check roles: "+error.message;return[];}
  roleCounts={owner:0,admin:0,editor:0,viewer:0};
  (data||[]).forEach(u=>{if(roleCounts[u.role]!==undefined)roleCounts[u.role]++;});
  createRole.innerHTML="";
  ["owner","admin","editor","viewer"].forEach(role=>{
    if(roleCounts[role]<LIMITS[role]){
      let o=document.createElement("option");
-     o.value=role;
-     o.textContent=LABELS[role]+" ("+roleCounts[role]+"/"+LIMITS[role]+")";
+     o.value=role;o.textContent=LABELS[role]+" ("+roleCounts[role]+"/"+LIMITS[role]+")";
      createRole.appendChild(o);
    }
  });
- roleInfo.innerHTML=
-  "Owners: "+roleCounts.owner+"/2 &nbsp; Admins: "+roleCounts.admin+"/2<br>"+
-  "Editor: "+roleCounts.editor+"/1 &nbsp; Viewers: "+roleCounts.viewer;
+ roleInfo.innerHTML="Owners: "+roleCounts.owner+"/2 &nbsp; Admins: "+roleCounts.admin+"/2<br>Editor: "+roleCounts.editor+"/1 &nbsp; Viewers: "+roleCounts.viewer;
  return data||[];
 }
 async function loadUsers(){
  const users=await checkRoles();
- userCounts.textContent=
-  "Owners "+roleCounts.owner+"/2, Admins "+roleCounts.admin+"/2, Editor "+roleCounts.editor+"/1, Viewers "+roleCounts.viewer;
+ userCounts.textContent="Owners "+roleCounts.owner+"/2, Admins "+roleCounts.admin+"/2, Editor "+roleCounts.editor+"/1, Viewers "+roleCounts.viewer;
  const order={owner:1,admin:2,editor:3,viewer:4};
  users.sort((a,b)=>order[a.role]-order[b.role]);
  userList.innerHTML=users.length?users.map(u=>{
@@ -157,13 +227,29 @@ async function login(){
  await loadProfile(data.user);
 }
 async function loadProfile(user){
+ me=user;
  let {data}=await db.from("church_users").select("*").eq("id",user.id).single();
  currentRole=data?.role||"viewer";
- let name=(data?.username||"User").split("@")[0];
- who.textContent="Logged in: "+name+" | Role: "+currentRole;
+ myName=(data?.username||"User").split("@")[0];
+ who.textContent="Logged in: "+myName+" | Role: "+currentRole;
+ accName.value=myName;accRole.value=currentRole;
  authBox.style.display="none";dash.style.display="block";
  if(currentRole==="owner"){usersBox.style.display="block";loadUsers();}
  loadAll();
+}
+async function accSave(){
+ if(!me)return;
+ if(!accName.value.trim()){dashMsg.textContent="Username cannot be empty";return;}
+ dashMsg.textContent="Saving...";
+ const {error}=await db.from("church_users").update({username:accName.value.trim()}).eq("id",me.id);
+ if(error){dashMsg.textContent=error.message;return;}
+ if(accNewPass.value){
+   const r=await db.auth.updateUser({password:accNewPass.value});
+   if(r.error){dashMsg.textContent="Username saved, password: "+r.error.message;return;}
+   accNewPass.value="";
+ }
+ dashMsg.textContent="Saved successfully";
+ loadProfile(me);
 }
 async function logout(){await db.auth.signOut();location.reload();}
 function canEdit(){return ["owner","admin","editor"].includes(currentRole);}
@@ -186,5 +272,6 @@ async function loadAll(){
 }
 checkRoles();
 db.auth.getSession().then(async({data})=>{if(data.session)await loadProfile(data.session.user);});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 </script>
 </body></html>
