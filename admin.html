@@ -31,14 +31,15 @@ input,textarea,select{width:100%;padding:14px;margin:7px 0;border-radius:4px;bor
 input[type=file]{border:2px dashed #c9a227;padding:18px;cursor:pointer}
 label{color:#c9a227;font-weight:bold;font-size:13px;letter-spacing:1px}
 button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:4px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;text-transform:uppercase}
-button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
+button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}button.green{background:#128c4a;color:#fff}
+button.small{width:auto;padding:9px 12px;font-size:11px;margin:4px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .item{background:#0d0d14;padding:15px;border-radius:6px;margin:10px 0;border-left:3px solid #c9a227;line-height:1.6}
-.item img{width:100%;height:190px;object-fit:cover;border-radius:4px}
-.preview{width:100%;height:210px;object-fit:cover;border-radius:6px;display:none;margin:8px 0;border:1px solid #c9a227}
+.item img{width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:4px}
+.preview{width:100%;max-height:420px;object-fit:contain;background:#000;border-radius:6px;display:none;margin:8px 0;border:1px solid #c9a227}
 .msg{text-align:center;color:#c9a227;margin:12px;line-height:1.6}
-.userRow{display:flex;justify-content:space-between;background:#0d0d14;padding:14px;border-radius:6px;margin:8px 0;border-left:3px solid #c9a227}
+.userRow{background:#0d0d14;padding:14px;border-radius:6px;margin:8px 0;border-left:3px solid #c9a227;line-height:1.6}
 .userRow b{color:#c9a227;text-transform:uppercase}
 #backBtn{display:none;position:fixed;left:16px;bottom:22px;z-index:300;background:#c9a227;color:#000;border:0;width:auto;padding:13px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 14px #000a;cursor:pointer;text-transform:none}
 </style></head>
@@ -64,7 +65,7 @@ M-Pesa: 0725648824<br>
 </div>
 <button onclick="go('dashHome')">Dashboard</button>
 <button onclick="go('account')">👤 My Account / Edit Details</button>
-<button onclick="go('users')">Manage Users</button>
+<button onclick="go('users')">People / Manage Users</button>
 <button onclick="go('announcement')">Announcement</button>
 <button onclick="go('events')">Events</button>
 <button onclick="go('sermons')">Sermons</button>
@@ -78,23 +79,22 @@ M-Pesa: 0725648824<br>
 <section class="page active" id="auth">
 <img class="logoBig" src="logo.png">
 <h1>PEFA <span>ADMIN</span></h1>
-<p class="sub" id="roleInfo">Checking available roles...</p>
+<p class="sub" id="roleInfo">Checking...</p>
 <div class="tabs">
 <button onclick="showAuth('login')">Login</button>
 <button class="dark" onclick="showAuth('create')">Create Account</button>
 </div>
 <div id="loginForm">
-<input id="loginUser" placeholder="Gmail">
+<input id="loginUser" placeholder="Username, or Gmail for Admin">
 <input id="loginPass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 </div>
 <div id="createForm" style="display:none">
 <input id="createName" placeholder="Username, example Josep">
-<input id="createUser" placeholder="Real Gmail">
-<input id="createPass" type="password" placeholder="Create password">
-<select id="createRole"></select>
-<button onclick="createAccount()">Create Account</button>
-<p class="sub">Username shows to Owner. Gmail is only for login.</p>
+<input id="createPhone" placeholder="Phone, example 0712345678">
+<input id="createPass" type="password" placeholder="Create password, min 8">
+<button onclick="createAccount()">Create Member Account</button>
+<p class="sub">Members use username only. Admin and Editor are added by Owner only.</p>
 </div>
 <p class="msg" id="msg"></p>
 </section>
@@ -103,9 +103,10 @@ M-Pesa: 0725648824<br>
 <img class="logoBig" src="logo.png">
 <h2>Church <span>Dashboard</span></h2>
 <p class="sub" id="who"></p>
+<div id="notifBox"></div>
 <div class="grid">
 <button onclick="go('account')">My Account</button>
-<button onclick="go('users')">Manage Users</button>
+<button onclick="go('users')">People</button>
 <button onclick="go('announcement')">Announcement</button>
 <button onclick="go('events')">Events</button>
 <button onclick="go('sermons')">Sermons</button>
@@ -118,14 +119,28 @@ M-Pesa: 0725648824<br>
 <section class="page" id="account">
 <h2>My <span>Account</span></h2>
 <label>USERNAME</label><input id="accName" placeholder="Username">
+<label>PHONE</label><input id="accPhone" placeholder="Phone">
 <label>ROLE (cannot change)</label><input id="accRole" disabled>
 <label>NEW PASSWORD (leave empty if not changing)</label><input id="accNewPass" type="password" placeholder="New password">
 <button onclick="accSave()">Save Details</button>
 </section>
 
 <section class="page" id="users">
-<h2>Manage <span>Users</span></h2>
+<h2>People</h2>
 <p class="sub" id="userCounts"></p>
+<div id="ownerAdd" style="display:none">
+<h3 style="color:#c9a227;text-align:center">Owner: Add Person</h3>
+<input id="addName" placeholder="Username">
+<input id="addEmail" placeholder="Real Gmail, required for Admin only">
+<input id="addPhone" placeholder="Phone">
+<input id="addPass" type="password" placeholder="Password, min 8">
+<select id="addRole">
+<option value="admin">Admin</option>
+<option value="editor">Editor</option>
+<option value="viewer">Member</option>
+</select>
+<button onclick="ownerAddPerson()">Add Person</button>
+</div>
 <div id="userList"></div>
 </section>
 
@@ -186,8 +201,8 @@ const SUPABASE_URL="https://sobndxgcaydmvzfqoytr.supabase.co";
 const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LIMITS={owner:2,admin:2,editor:1,viewer:9999};
-const LABELS={owner:"Owner",admin:"Admin",editor:"Editor",viewer:"Viewer"};
-let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,pageHistory=["auth"];
+const LABELS={owner:"Owner",admin:"Admin",editor:"Editor",viewer:"Member"};
+let currentRole="viewer",roleCounts={owner:0,admin:0,editor:0,viewer:0},me=null,myProfile=null,pageHistory=["auth"];
 
 function toggleMenu(o){menu.classList.toggle("open",o);overlay.style.display=o?"block":"none";}
 function showPage(id){
@@ -199,12 +214,12 @@ function showPage(id){
 }
 function go(id){
  if(!me && id!=="auth"){toggleMenu(false);msg.textContent="Login first";showPage("auth");pageHistory=["auth"];return;}
- if(id==="users" && currentRole!=="owner"){toggleMenu(false);dashMsg.textContent="Only Owner can see Manage Users";return;}
  if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);
  showPage(id);
 }
 function goBack(){pageHistory.pop();showPage(pageHistory[pageHistory.length-1]||"dashHome");}
-function toEmail(v){v=v.trim().toLowerCase();return v.includes("@")?v:v+"@pefa.local";}
+function cleanUser(u){return u.trim().toLowerCase().replace(/[^a-z0-9._]/g,"");}
+function fakeEmail(u){return cleanUser(u)+"@pefa-matanomane.local";}
 function showAuth(t){
  loginForm.style.display=t==="login"?"block":"none";
  createForm.style.display=t==="create"?"block":"none";
@@ -226,62 +241,139 @@ async function uploadPhoto(fileId){
  const {data}=db.storage.from("church-photos").getPublicUrl(path);
  return data.publicUrl;
 }
+async function getUsers(){
+ const {data,error}=await db.from("church_users").select("*");
+ if(error)return[];
+ return (data||[]).filter(u=>u.status!=="removed");
+}
 async function checkRoles(){
- const {data,error}=await db.from("church_users").select("username,role");
- if(error){roleInfo.textContent="Could not check roles: "+error.message;return[];}
+ const users=await getUsers();
  roleCounts={owner:0,admin:0,editor:0,viewer:0};
- (data||[]).forEach(u=>{if(roleCounts[u.role]!==undefined)roleCounts[u.role]++;});
- createRole.innerHTML="";
- ["owner","admin","editor","viewer"].forEach(role=>{
-   if(roleCounts[role]<LIMITS[role]){
-     let o=document.createElement("option");
-     o.value=role;o.textContent=LABELS[role]+" ("+roleCounts[role]+"/"+LIMITS[role]+")";
-     createRole.appendChild(o);
-   }
- });
- roleInfo.innerHTML="Owners: "+roleCounts.owner+"/2 &nbsp; Admins: "+roleCounts.admin+"/2<br>Editor: "+roleCounts.editor+"/1 &nbsp; Viewers: "+roleCounts.viewer;
- return data||[];
+ users.forEach(u=>{if(roleCounts[u.role]!==undefined)roleCounts[u.role]++;});
+ roleInfo.innerHTML="Admins: "+roleCounts.admin+"/2 &nbsp; Editor: "+roleCounts.editor+"/1<br>Members: "+roleCounts.viewer;
+ return users;
+}
+async function notify(userId,username,message){
+ await db.from("church_notifications").insert({user_id:userId,username:username,message:message});
 }
 async function loadUsers(){
  const users=await checkRoles();
- userCounts.textContent="Owners "+roleCounts.owner+"/2, Admins "+roleCounts.admin+"/2, Editor "+roleCounts.editor+"/1, Viewers "+roleCounts.viewer;
+ ownerAdd.style.display=currentRole==="owner"?"block":"none";
+ userCounts.textContent=currentRole==="owner"
+  ?"Owners "+roleCounts.owner+"/2, Admins "+roleCounts.admin+"/2, Editor "+roleCounts.editor+"/1, Members "+roleCounts.viewer
+  :"Admins "+roleCounts.admin+"/2, Editor "+roleCounts.editor+"/1, Members "+roleCounts.viewer;
+ let visible=[];
+ if(currentRole==="owner")visible=users;
+ else if(currentRole==="admin"||currentRole==="editor")visible=users.filter(u=>u.role!=="owner");
+ else visible=users.filter(u=>u.role==="admin");
  const order={owner:1,admin:2,editor:3,viewer:4};
- users.sort((a,b)=>order[a.role]-order[b.role]);
- userList.innerHTML=users.length?users.map(u=>{
+ visible.sort((a,b)=>order[a.role]-order[b.role]);
+ userList.innerHTML=visible.length?visible.map(u=>{
    let name=(u.username||"No username").split("@")[0];
-   return `<div class="userRow"><span>${name}</span><b>${u.role}</b></div>`;
- }).join(""):`<div class="item">No users yet</div>`;
+   let buttons="";
+   if(currentRole==="owner"&&u.id!==me.id){
+     if(u.role!=="owner")buttons+=`<button class="small" onclick="changeRole('${u.id}','owner')">Promote to Owner</button>`;
+     if(u.role!=="admin")buttons+=`<button class="small" onclick="changeRole('${u.id}','admin')">Make Admin</button>`;
+     if(u.role!=="editor")buttons+=`<button class="small" onclick="changeRole('${u.id}','editor')">Make Editor</button>`;
+     if(u.role!=="viewer")buttons+=`<button class="small dark" onclick="changeRole('${u.id}','viewer')">Demote to Member</button>`;
+     buttons+=`<button class="small red" onclick="removeUser('${u.id}')">Remove</button>`;
+     if(u.phone)buttons+=`<button class="small green" onclick="window.open('https://wa.me/${u.phone.replace(/\D/g,"").replace(/^0/,"254")}')">WhatsApp Notify</button>`;
+   }
+   return `<div class="userRow"><span>${name}</span> <b>${LABELS[u.role]||u.role}</b>
+   ${currentRole==="owner"?`<br>Phone: ${u.phone||"-"}`:""}
+   ${u.id===me.id?`<br><b>You</b>`:""}<br>${buttons}</div>`;
+ }).join(""):`<div class="item">No people to show</div>`;
+}
+async function createAuthUser(email,password){
+ const temp=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,storageKey:"temp-"+Date.now()}});
+ const {data,error}=await temp.auth.signUp({email:email,password:password});
+ if(error)throw error;
+ return data.user;
 }
 async function createAccount(){
+ const username=cleanUser(createName.value);
+ if(!username){msg.textContent="Type username";return;}
+ if(createPass.value.length<8){msg.textContent="Password minimum 8";return;}
+ msg.textContent="Creating member account...";
+ try{
+  const user=await createAuthUser(fakeEmail(username),createPass.value);
+  const r=await db.from("church_users").insert({id:user.id,username:username,phone:createPhone.value,login_email:fakeEmail(username),role:"viewer",status:"active"});
+  if(r.error)throw r.error;
+  msg.textContent="Member account created. Login with username: "+username;
+  checkRoles();
+ }catch(e){msg.textContent=e.message;}
+}
+async function ownerAddPerson(){
+ if(currentRole!=="owner")return;
  await checkRoles();
- const role=createRole.value;
- if(!createName.value.trim()){msg.textContent="Type username";return;}
- if(roleCounts[role]>=LIMITS[role]){msg.textContent="We already have maximum "+LABELS[role]+"s";return;}
- const email=toEmail(createUser.value);
- if(email.endsWith("@pefa.local")){msg.textContent="Use real Gmail";return;}
- msg.textContent="Creating account...";
- const {data,error}=await db.auth.signUp({email:email,password:createPass.value,options:{emailRedirectTo:location.href}});
- if(error){msg.textContent=error.message;return;}
- if(data.user){
-   const r=await db.from("church_users").insert({id:data.user.id,username:createName.value.trim(),role:role});
-   if(r.error){msg.textContent=r.error.message;return;}
- }
- msg.textContent="Account created as "+LABELS[role]+". Now Login.";
- checkRoles();
+ const username=cleanUser(addName.value),role=addRole.value;
+ if(!username){dashMsg.textContent="Type username";return;}
+ if(addPass.value.length<8){dashMsg.textContent="Password minimum 8";return;}
+ if(role==="admin"&&!addEmail.value.includes("@")){dashMsg.textContent="Admin needs real Gmail";return;}
+ if(roleCounts[role]>=LIMITS[role]){dashMsg.textContent=LABELS[role]+" slots full";return;}
+ const email=addEmail.value.trim().toLowerCase()||fakeEmail(username);
+ dashMsg.textContent="Adding person...";
+ try{
+  const user=await createAuthUser(email,addPass.value);
+  const r=await db.from("church_users").insert({id:user.id,username:username,phone:addPhone.value,login_email:email,role:role,status:"active"});
+  if(r.error)throw r.error;
+  await notify(user.id,username,"Welcome "+username+", Owner added you as "+LABELS[role]+".");
+  dashMsg.textContent=username+" added as "+LABELS[role];
+  loadUsers();
+ }catch(e){dashMsg.textContent=e.message;}
+}
+async function changeRole(id,newRole){
+ if(currentRole!=="owner")return;
+ const users=await checkRoles();
+ const target=users.find(u=>u.id===id);
+ if(!target)return;
+ if(roleCounts[newRole]>=LIMITS[newRole]){dashMsg.textContent=LABELS[newRole]+" slots full, max "+LIMITS[newRole];return;}
+ if(target.role==="owner"&&newRole!=="owner"&&roleCounts.owner<=1){dashMsg.textContent="Cannot demote last Owner";return;}
+ const {error}=await db.from("church_users").update({role:newRole}).eq("id",id);
+ if(error){dashMsg.textContent=error.message;return;}
+ await notify(id,target.username,"Owner changed your role to "+LABELS[newRole]+".");
+ dashMsg.textContent=target.username+" is now "+LABELS[newRole];
+ loadUsers();
+}
+async function removeUser(id){
+ if(currentRole!=="owner")return;
+ const users=await checkRoles();
+ const target=users.find(u=>u.id===id);
+ if(!target||!confirm("Remove "+target.username+"?"))return;
+ if(target.role==="owner"&&roleCounts.owner<=1){dashMsg.textContent="Cannot remove last Owner";return;}
+ const {error}=await db.from("church_users").update({status:"removed"}).eq("id",id);
+ if(error){dashMsg.textContent=error.message;return;}
+ await notify(id,target.username,"You were removed from PEFA Church Matanomane admin by Owner.");
+ dashMsg.textContent=target.username+" removed and notified";
+ loadUsers();
 }
 async function login(){
  msg.textContent="Logging in...";
- const {data,error}=await db.auth.signInWithPassword({email:toEmail(loginUser.value),password:loginPass.value});
+ let id=loginUser.value.trim().toLowerCase(),email=id;
+ if(!id.includes("@")){
+   const {data}=await db.from("church_users").select("*").eq("username",cleanUser(id)).single();
+   if(!data){msg.textContent="Username not found";return;}
+   email=data.login_email||fakeEmail(id);
+ }
+ const {data,error}=await db.auth.signInWithPassword({email:email,password:loginPass.value});
  if(error){msg.textContent=error.message;return;}
  await loadProfile(data.user);
 }
 async function loadProfile(user){
  me=user;
  let {data}=await db.from("church_users").select("*").eq("id",user.id).single();
+ myProfile=data;
+ if(data?.status==="removed"){
+   let n=await db.from("church_notifications").select("*").eq("user_id",user.id).order("id",{ascending:false}).limit(1);
+   msg.textContent=n.data?.[0]?.message||"You were removed by Owner.";
+   await db.auth.signOut();me=null;myProfile=null;showPage("auth");return;
+ }
  currentRole=data?.role||"viewer";
  let myName=(data?.username||"User").split("@")[0];
- who.textContent="Logged in: "+myName+" | Role: "+currentRole;
- accName.value=myName;accRole.value=currentRole;
+ who.textContent="Logged in: "+myName+" | Role: "+LABELS[currentRole];
+ accName.value=myName;accPhone.value=data?.phone||"";accRole.value=LABELS[currentRole];
+ let n=await db.from("church_notifications").select("*").eq("user_id",user.id).order("id",{ascending:false}).limit(3);
+ notifBox.innerHTML=(n.data||[]).map(x=>`<div class="item">${x.message}</div>`).join("");
  pageHistory=["dashHome"];showPage("dashHome");
  loadAll();
 }
@@ -289,7 +381,7 @@ async function accSave(){
  if(!me)return;
  if(!accName.value.trim()){dashMsg.textContent="Username cannot be empty";return;}
  dashMsg.textContent="Saving...";
- const {error}=await db.from("church_users").update({username:accName.value.trim()}).eq("id",me.id);
+ const {error}=await db.from("church_users").update({username:cleanUser(accName.value),phone:accPhone.value}).eq("id",me.id);
  if(error){dashMsg.textContent=error.message;return;}
  if(accNewPass.value){
    const r=await db.auth.updateUser({password:accNewPass.value});
@@ -297,11 +389,11 @@ async function accSave(){
    accNewPass.value="";
  }
  dashMsg.textContent="Saved successfully";
- who.textContent="Logged in: "+accName.value.trim()+" | Role: "+currentRole;
+ who.textContent="Logged in: "+cleanUser(accName.value)+" | Role: "+LABELS[currentRole];
 }
 async function logout(){await db.auth.signOut();location.reload();}
 function canEdit(){return ["owner","admin","editor"].includes(currentRole);}
-function blocked(){dashMsg.textContent="Viewer cannot post or delete.";}
+function blocked(){dashMsg.textContent="Member cannot post or delete.";}
 async function addAnnouncement(){if(!canEdit())return blocked();const {error}=await db.from("church_announcements").insert({message:annText.value});dashMsg.textContent=error?error.message:"Announcement posted";annText.value="";}
 async function addEvent(){
  if(!canEdit())return blocked();
