@@ -225,6 +225,14 @@ function mediaHTML(url){
  if(/\.(mp3|wav|ogg|m4a|aac)$/.test(u))return`<audio src="${url}" controls></audio>`;
  return`<a class="fileLink" href="${url}" target="_blank">📄 Open / Download File</a><br><br>`;
 }
+async function countVisit(){
+ let id=localStorage.getItem("pefa_visitor");
+ if(!id){
+  id=crypto.randomUUID();
+  localStorage.setItem("pefa_visitor",id);
+ }
+ await db.from("church_visits").upsert({visitor_id:id},{onConflict:"visitor_id",ignoreDuplicates:true});
+}
 async function checkMe(){
  const {data}=await db.auth.getSession();
  if(!data.session){me=null;accLogin.style.display="block";accEdit.style.display="none";return;}
@@ -273,7 +281,14 @@ let diff=n.dt-now;d.textContent=Math.floor(diff/864e5);h.textContent=Math.floor(
 setInterval(tick,1000);tick();
 function shareSite(){if(navigator.share)navigator.share({title:"PEFA Church Matanomane",url:location.href});else copyText(location.href);}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});
-function installApp(){toggleMenu(false);if(installPrompt)installPrompt.prompt();else toastMsg("Open in Chrome, tap ⋮ menu, Install app");}
+async function installApp(){
+ toggleMenu(false);
+ if(installPrompt){
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt=null;
+ }
+}
 function sendPrayer(){if(!pText.value)return alert("Write prayer request");window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Prayer Request\nName:${pName.value}\nPhone:${pPhone.value}\nType:${pType.value}\n${pText.value}`)}`);}
 function planVisit(){window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello, my name is ${vName.value}. I plan to visit on ${vDate.value}.`)}`);}
 function renderEvents(){const q=(searchEvent.value||"").toLowerCase();const list=allEvents.filter(e=>(e.title||"").toLowerCase().includes(q));
@@ -288,7 +303,7 @@ let t=await db.from("church_testimonies").select("*").order("id",{ascending:fals
 if(t.data?.length)testimonyList.innerHTML=t.data.map(x=>`<div class="card">"${x.message||""}"<p class="gold">- ${x.name||""}</p></div>`).join("");
 let a=await db.from("church_announcements").select("*").order("id",{ascending:false}).limit(1);
 if(a.data?.length)announce.textContent=a.data[0].message;}
-loadAll();checkMe();
+countVisit();loadAll();checkMe();
 ["church_events","church_gallery","church_sermons","church_testimonies","church_announcements"].forEach(table=>{
 db.channel(table).on("postgres_changes",{event:"*",schema:"public",table},loadAll).subscribe();});
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
