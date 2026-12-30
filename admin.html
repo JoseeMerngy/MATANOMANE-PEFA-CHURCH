@@ -231,9 +231,6 @@ async function installApp(){
   installPrompt.prompt();
   await installPrompt.userChoice;
   installPrompt=null;
- }else{
-  let t="Open in Chrome, tap ⋮ menu, then Install app / Add to Home screen";
-  msg.textContent=t;dashMsg.textContent=t;
  }
 }
 function toggleMenu(o){menu.classList.toggle("open",o);overlay.style.display=o?"block":"none";}
