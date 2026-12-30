@@ -1,166 +1,135 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PEFA Matanomane Admin</title>
+<title>PEFA Admin</title>
+<link rel="icon" href="logo.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#0a0a0f;color:#fff;padding:24px 16px 60px}
-.wrap{max-width:850px;margin:auto}
-h1{font-family:Georgia,serif;text-align:center;letter-spacing:1px}h1 span{color:#c9a227}
-h2{color:#c9a227;margin:26px 0 10px;font-size:20px}
-.card{background:#12121b;border:1px solid #262633;border-top:3px solid #c9a227;border-radius:6px;padding:22px;margin-top:18px;line-height:1.6}
-input,textarea{width:100%;padding:14px;margin:7px 0;border-radius:4px;border:1px solid #333;background:#0d0d14;color:#fff}
-.btn{background:#c9a227;color:#000;padding:13px 20px;border:1px solid #c9a227;border-radius:4px;font-weight:bold;cursor:pointer;text-transform:uppercase;font-size:13px;margin:5px 5px 5px 0}
-.btn.ghost{background:transparent;color:#fff;border-color:#fff}
-.btn.red{background:#8b1e1e;border-color:#8b1e1e;color:#fff}
-.btn.green{background:#128c4a;border-color:#128c4a;color:#fff}
-.item{border-bottom:1px solid #262633;padding:13px 0}
-.small{color:#aaa;font-size:14px}.gold{color:#c9a227;font-weight:bold}
-#dash,#pendingBox,#ownerBox{display:none}
-</style></head><body>
-<div class="wrap">
-<h1>PEFA MATANOMANE<br><span>ADMIN</span></h1>
-
-<div class="card" id="authBox">
-<h2>Login</h2>
-<input id="username" placeholder="Username">
-<input id="password" type="password" placeholder="Password">
-<button class="btn" onclick="login()">Login</button>
-<button class="btn ghost" onclick="signup()">Create Admin Account</button>
-<p class="small" id="authMsg"></p>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0a0a0f;color:#fff;padding:18px}
+.box{max-width:760px;margin:auto;background:#12121b;padding:24px;border-radius:8px;border:1px solid #262633;border-top:3px solid #c9a227}
+.logo{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin:0 auto 14px}
+h1,h2{text-align:center}h1 span,h2 span{color:#c9a227}.sub{text-align:center;color:#bbb;margin:8px 0 18px;line-height:1.6}
+input,textarea,select{width:100%;padding:14px;margin:7px 0;border-radius:4px;border:1px solid #333;background:#0d0d14;color:#fff}
+button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:4px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;text-transform:uppercase}
+button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item{background:#0d0d14;padding:15px;border-radius:6px;margin:10px 0;border-left:3px solid #c9a227;line-height:1.6}
+.item img{width:100%;height:190px;object-fit:cover;border-radius:4px}
+#dash{display:none}.msg{text-align:center;color:#c9a227;margin:12px;line-height:1.6}
+</style></head>
+<body>
+<div class="box" id="authBox">
+<img class="logo" src="logo.png">
+<h1>PEFA <span>ADMIN</span></h1>
+<p class="sub">Owner: use your real Gmail to confirm email first time.<br>Other users: username only.</p>
+<div class="tabs">
+<button onclick="showAuth('login')">Login</button>
+<button class="dark" onclick="showAuth('create')">Create Account</button>
+</div>
+<div id="loginForm">
+<input id="loginUser" placeholder="Gmail or Username">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+<div id="createForm" style="display:none">
+<input id="createUser" placeholder="Real Gmail for Owner">
+<input id="createPass" type="password" placeholder="Create password">
+<select id="createRole">
+<option value="owner">Owner</option>
+<option value="admin">Admin</option>
+<option value="editor">Editor</option>
+<option value="viewer">Viewer</option>
+</select>
+<button onclick="createAccount()">Create Account</button>
+<p class="sub">After create, open Gmail and click confirmation link, then come back and Login.</p>
+</div>
+<p class="msg" id="msg"></p>
 </div>
 
-<div class="card" id="pendingBox">
-<h2>Waiting for Approval</h2>
-<p>Your account was created. The Owner must approve you before you can edit.</p>
-<button class="btn ghost" onclick="logout()">Logout</button>
-</div>
-
-<div id="dash">
-<div class="card">
-<p>Logged in as <span class="gold" id="me"></span></p>
-<button class="btn ghost" onclick="logout()">Logout</button>
-</div>
-
-<div class="card" id="ownerBox">
-<h2>Admin Approvals, Owner Only</h2>
-<div id="adminList"></div>
-</div>
-
-<div class="card"><h2>Announcement</h2>
-<input id="annMsg" placeholder="Announcement message">
-<button class="btn" onclick="addRow('church_announcements',{message:annMsg.value})">Publish Announcement</button>
-<div id="annList"></div></div>
-
-<div class="card"><h2>Add Event</h2>
+<div class="box" id="dash">
+<img class="logo" src="logo.png">
+<h2>Church <span>Dashboard</span></h2>
+<p class="sub" id="who"></p>
+<button class="dark" onclick="logout()">Logout</button>
+<h2 style="margin-top:24px">Announcement</h2>
+<input id="annText" placeholder="Announcement message">
+<button onclick="addAnnouncement()">Post Announcement</button>
+<h2 style="margin-top:24px">Add Event</h2>
 <input id="evTitle" placeholder="Event title">
-<input id="evDate" placeholder="Date and time, example Sunday 10:00am">
+<input id="evDate" placeholder="Date and time">
 <textarea id="evDesc" placeholder="Description"></textarea>
-<input id="evImg" placeholder="Image link, optional">
-<button class="btn" onclick="addRow('church_events',{title:evTitle.value,date_text:evDate.value,description:evDesc.value,image_url:evImg.value||null})">Add Event</button>
-<div id="eventList"></div></div>
-
-<div class="card"><h2>Add Gallery Photo</h2>
-<input id="galImg" placeholder="Image link">
-<input id="galCap" placeholder="Caption">
-<button class="btn" onclick="addRow('church_gallery',{image_url:galImg.value,caption:galCap.value})">Add Photo</button>
-<div id="galleryList"></div></div>
-
-<div class="card"><h2>Add Sermon</h2>
-<input id="serTitle" placeholder="Sermon title">
-<input id="serPreacher" placeholder="Preacher">
-<textarea id="serDesc" placeholder="Description"></textarea>
-<input id="serImg" placeholder="Image link, optional">
-<input id="serVideo" placeholder="Video link, optional">
-<button class="btn" onclick="addRow('church_sermons',{title:serTitle.value,preacher:serPreacher.value,description:serDesc.value,image_url:serImg.value||null,video_url:serVideo.value||null})">Add Sermon</button>
-<div id="sermonList"></div></div>
-
-<div class="card"><h2>Add Testimony</h2>
-<input id="tesName" placeholder="Name">
-<textarea id="tesMsg" placeholder="Testimony"></textarea>
-<button class="btn" onclick="addRow('church_testimonies',{name:tesName.value,message:tesMsg.value})">Add Testimony</button>
-<div id="testimonyList"></div></div>
-</div>
+<input id="evImg" placeholder="Image link (optional)">
+<button onclick="addEvent()">Post Event</button>
+<div id="eventList"></div>
+<h2 style="margin-top:24px">Add Sermon</h2>
+<input id="seTitle" placeholder="Sermon title">
+<input id="sePreacher" placeholder="Preacher">
+<textarea id="seDesc" placeholder="Description"></textarea>
+<input id="seVideo" placeholder="YouTube / video link">
+<input id="seImg" placeholder="Image link (optional)">
+<button onclick="addSermon()">Post Sermon</button>
+<div id="sermonList"></div>
+<h2 style="margin-top:24px">Add Gallery Photo</h2>
+<input id="gaImg" placeholder="Image link">
+<input id="gaCap" placeholder="Caption">
+<button onclick="addGallery()">Post Photo</button>
+<div id="galleryList"></div>
+<h2 style="margin-top:24px">Add Testimony</h2>
+<input id="teName" placeholder="Name">
+<textarea id="teMsg" placeholder="Testimony"></textarea>
+<button onclick="addTestimony()">Post Testimony</button>
+<div id="testimonyList"></div>
+<p class="msg" id="dashMsg"></p>
 </div>
 
 <script>
-const db=supabase.createClient(
-"https://sobndxgcaydmvzfqoytr.supabase.co",
-"sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy"
-);
-let profile=null;
-const emailOf=u=>u.trim().toLowerCase()+"@pefa.local";
-
-async function signup(){
- const u=username.value.trim().toLowerCase();
- if(!u||password.value.length<6)return authMsg.textContent="Enter username and password of 6+ characters.";
- const {data,error}=await db.auth.signUp({email:emailOf(u),password:password.value});
- if(error)return authMsg.textContent=error.message;
- if(data.user){
-  const r=await db.from("admin_users").insert({id:data.user.id,username:u});
-  if(r.error)return authMsg.textContent=r.error.message;
- }
- authMsg.textContent="Account created. Now login.";
+const SUPABASE_URL="https://sobndxgcaydmvzfqoytr.supabase.co";
+const SUPABASE_KEY="sb_publishable_hThFVTBsfx24mxffAbLZgw_MlDWuoiy";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentRole="viewer";
+function toEmail(v){v=v.trim().toLowerCase();return v.includes("@")?v:v+"@pefa.local";}
+function showAuth(t){loginForm.style.display=t==="login"?"block":"none";createForm.style.display=t==="create"?"block":"none";msg.textContent="";}
+async function createAccount(){
+ const email=toEmail(createUser.value);
+ if(email.endsWith("@pefa.local")){msg.textContent="Owner must use real Gmail";return;}
+ msg.textContent="Creating account...";
+ const {data,error}=await db.auth.signUp({email:email,password:createPass.value,options:{emailRedirectTo:location.href}});
+ if(error){msg.textContent=error.message;return;}
+ if(data.user){await db.from("church_users").insert({id:data.user.id,username:email,role:createRole.value});}
+ msg.textContent="Account created. Open Gmail, click confirmation link, then Login.";
 }
 async function login(){
- const {error}=await db.auth.signInWithPassword({email:emailOf(username.value),password:password.value});
- if(error)return authMsg.textContent=error.message;
- check();
+ msg.textContent="Logging in...";
+ const {data,error}=await db.auth.signInWithPassword({email:toEmail(loginUser.value),password:loginPass.value});
+ if(error){msg.textContent=error.message;return;}
+ await loadProfile(data.user);
+}
+async function loadProfile(user){
+ let {data}=await db.from("church_users").select("*").eq("id",user.id).single();
+ currentRole=data?.role||"viewer";
+ who.textContent="Logged in: "+user.email+" | Role: "+currentRole;
+ authBox.style.display="none";dash.style.display="block";loadAll();
 }
 async function logout(){await db.auth.signOut();location.reload();}
-
-async function check(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
- const {data}=await db.from("admin_users").select("*").eq("id",user.id).single();
- profile=data;
- authBox.style.display="none";
- if(!profile||profile.status!=="approved"){pendingBox.style.display="block";return;}
- dash.style.display="block";
- me.textContent=profile.username;
- if(profile.role==="owner"){ownerBox.style.display="block";loadAdmins();}
- loadAll();
-}
-async function loadAdmins(){
- const {data}=await db.from("admin_users").select("*").order("created_at");
- adminList.innerHTML=(data||[]).map(a=>`
- <div class="item"><b>${a.username}</b> <span class="small">${a.role} - ${a.status}</span><br>
- ${a.role!=="owner"?`
- <button class="btn green" onclick="setAdmin('${a.id}','approved')">Approve</button>
- <button class="btn red" onclick="removeAdmin('${a.id}')">Remove</button>`:""}
- </div>`).join("")||"No admins yet.";
-}
-async function setAdmin(id,status){
- await db.from("admin_users").update({status}).eq("id",id);loadAdmins();
-}
-async function removeAdmin(id){
- if(confirm("Remove this admin?")){await db.from("admin_users").delete().eq("id",id);loadAdmins();}
-}
-async function addRow(table,row){
- const {error}=await db.from(table).insert(row);
- if(error)return alert(error.message);
- alert("Published. Website updated instantly.");loadAll();
-}
-async function delRow(table,id){
- if(confirm("Delete this?")){await db.from(table).delete().eq("id",id);loadAll();}
-}
-function list(el,rows,label,table){
- el.innerHTML=(rows||[]).map(r=>`<div class="item">${label(r)}<br>
- <button class="btn red" onclick="delRow('${table}',${r.id})">Delete</button></div>`).join("");
-}
+function canEdit(){return ["owner","admin","editor"].includes(currentRole);}
+function blocked(){dashMsg.textContent="Viewer cannot post.";}
+async function addAnnouncement(){if(!canEdit())return blocked();const {error}=await db.from("church_announcements").insert({message:annText.value});dashMsg.textContent=error?error.message:"Announcement posted";annText.value="";}
+async function addEvent(){if(!canEdit())return blocked();const {error}=await db.from("church_events").insert({title:evTitle.value,date_text:evDate.value,description:evDesc.value,image_url:evImg.value});dashMsg.textContent=error?error.message:"Event posted";loadAll();}
+async function addSermon(){if(!canEdit())return blocked();const {error}=await db.from("church_sermons").insert({title:seTitle.value,preacher:sePreacher.value,description:seDesc.value,video_url:seVideo.value,image_url:seImg.value});dashMsg.textContent=error?error.message:"Sermon posted";loadAll();}
+async function addGallery(){if(!canEdit())return blocked();const {error}=await db.from("church_gallery").insert({image_url:gaImg.value,caption:gaCap.value});dashMsg.textContent=error?error.message:"Photo posted";loadAll();}
+async function addTestimony(){if(!canEdit())return blocked();const {error}=await db.from("church_testimonies").insert({name:teName.value,message:teMsg.value});dashMsg.textContent=error?error.message:"Testimony posted";loadAll();}
+async function del(table,id){if(!["owner","admin"].includes(currentRole))return blocked();await db.from(table).delete().eq("id",id);loadAll();}
 async function loadAll(){
- let a=await db.from("church_announcements").select("*").order("id",{ascending:false});
- list(annList,a.data,r=>r.message,"church_announcements");
  let e=await db.from("church_events").select("*").order("id",{ascending:false});
- list(eventList,e.data,r=>`<b>${r.title}</b><br><span class="small">${r.date_text||""}</span>`,"church_events");
- let g=await db.from("church_gallery").select("*").order("id",{ascending:false});
- list(galleryList,g.data,r=>r.caption||r.image_url,"church_gallery");
+ eventList.innerHTML=(e.data||[]).map(x=>`<div class="item">${x.image_url?`<img src="${x.image_url}">`:""}<b>${x.title||""}</b><br>${x.date_text||""}<br>${x.description||""}<button class="red" onclick="del('church_events',${x.id})">Delete</button></div>`).join("");
  let s=await db.from("church_sermons").select("*").order("id",{ascending:false});
- list(sermonList,s.data,r=>`<b>${r.title}</b><br><span class="small">${r.preacher||""}</span>`,"church_sermons");
+ sermonList.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.title||""}</b><br>${x.preacher||""}<button class="red" onclick="del('church_sermons',${x.id})">Delete</button></div>`).join("");
+ let g=await db.from("church_gallery").select("*").order("id",{ascending:false});
+ galleryList.innerHTML=(g.data||[]).map(x=>`<div class="item"><img src="${x.image_url}">${x.caption||""}<button class="red" onclick="del('church_gallery',${x.id})">Delete</button></div>`).join("");
  let t=await db.from("church_testimonies").select("*").order("id",{ascending:false});
- list(testimonyList,t.data,r=>`"${r.message}" - ${r.name||""}`,"church_testimonies");
+ testimonyList.innerHTML=(t.data||[]).map(x=>`<div class="item">"${x.message||""}"<br><b>${x.name||""}</b><button class="red" onclick="del('church_testimonies',${x.id})">Delete</button></div>`).join("");
 }
-check();
+db.auth.getSession().then(async({data})=>{if(data.session)await loadProfile(data.session.user);});
 </script>
 </body></html>
