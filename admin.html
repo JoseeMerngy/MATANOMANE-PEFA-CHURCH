@@ -28,6 +28,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:50;background:#050508;border-
 h1,h2{text-align:center}h1 span,h2 span{color:#c9a227}
 .sub{text-align:center;color:#bbb;margin:8px 0 18px;line-height:1.6}
 input,textarea,select{width:100%;padding:14px;margin:7px 0;border-radius:4px;border:1px solid #333;background:#0d0d14;color:#fff}
+input[type=file]{border:2px dashed #c9a227;padding:18px;cursor:pointer}
 label{color:#c9a227;font-weight:bold;font-size:13px;letter-spacing:1px}
 button{width:100%;padding:14px;margin:7px 0;border:0;border-radius:4px;background:#c9a227;color:#000;font-weight:bold;cursor:pointer;text-transform:uppercase}
 button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
@@ -35,6 +36,7 @@ button.dark{background:#222;color:#fff}button.red{background:#8b1e1e;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .item{background:#0d0d14;padding:15px;border-radius:6px;margin:10px 0;border-left:3px solid #c9a227;line-height:1.6}
 .item img{width:100%;height:190px;object-fit:cover;border-radius:4px}
+.preview{width:100%;height:210px;object-fit:cover;border-radius:6px;display:none;margin:8px 0;border:1px solid #c9a227}
 .msg{text-align:center;color:#c9a227;margin:12px;line-height:1.6}
 .userRow{display:flex;justify-content:space-between;background:#0d0d14;padding:14px;border-radius:6px;margin:8px 0;border-left:3px solid #c9a227}
 .userRow b{color:#c9a227;text-transform:uppercase}
@@ -73,7 +75,6 @@ M-Pesa: 0725648824<br>
 </nav>
 
 <div class="box">
-<!-- LOGIN PAGE -->
 <section class="page active" id="auth">
 <img class="logoBig" src="logo.png">
 <h1>PEFA <span>ADMIN</span></h1>
@@ -98,7 +99,6 @@ M-Pesa: 0725648824<br>
 <p class="msg" id="msg"></p>
 </section>
 
-<!-- DASHBOARD HOME -->
 <section class="page" id="dashHome">
 <img class="logoBig" src="logo.png">
 <h2>Church <span>Dashboard</span></h2>
@@ -140,7 +140,9 @@ M-Pesa: 0725648824<br>
 <input id="evTitle" placeholder="Event title">
 <input id="evDate" placeholder="Date and time">
 <textarea id="evDesc" placeholder="Description"></textarea>
-<input id="evImg" placeholder="Image link (optional)">
+<label>UPLOAD PHOTO FROM FILES</label>
+<input id="evFile" type="file" accept="image/*" onchange="previewPhoto('evFile','evPreview')">
+<img id="evPreview" class="preview">
 <button onclick="addEvent()">Post Event</button>
 <div id="eventList"></div>
 </section>
@@ -151,14 +153,18 @@ M-Pesa: 0725648824<br>
 <input id="sePreacher" placeholder="Preacher">
 <textarea id="seDesc" placeholder="Description"></textarea>
 <input id="seVideo" placeholder="YouTube / video link">
-<input id="seImg" placeholder="Image link (optional)">
+<label>UPLOAD PHOTO FROM FILES</label>
+<input id="seFile" type="file" accept="image/*" onchange="previewPhoto('seFile','sePreview')">
+<img id="sePreview" class="preview">
 <button onclick="addSermon()">Post Sermon</button>
 <div id="sermonList"></div>
 </section>
 
 <section class="page" id="gallery">
 <h2>Add <span>Gallery Photo</span></h2>
-<input id="gaImg" placeholder="Image link">
+<label>UPLOAD PHOTO FROM FILES</label>
+<input id="gaFile" type="file" accept="image/*" onchange="previewPhoto('gaFile','gaPreview')">
+<img id="gaPreview" class="preview">
 <input id="gaCap" placeholder="Caption">
 <button onclick="addGallery()">Post Photo</button>
 <div id="galleryList"></div>
@@ -171,7 +177,6 @@ M-Pesa: 0725648824<br>
 <button onclick="addTestimony()">Post Testimony</button>
 <div id="testimonyList"></div>
 </section>
-
 <p class="msg" id="dashMsg"></p>
 </div>
 <button id="backBtn" onclick="goBack()">← Back</button>
@@ -198,15 +203,28 @@ function go(id){
  if(pageHistory[pageHistory.length-1]!==id)pageHistory.push(id);
  showPage(id);
 }
-function goBack(){
- pageHistory.pop();
- showPage(pageHistory[pageHistory.length-1]||"dashHome");
-}
+function goBack(){pageHistory.pop();showPage(pageHistory[pageHistory.length-1]||"dashHome");}
 function toEmail(v){v=v.trim().toLowerCase();return v.includes("@")?v:v+"@pefa.local";}
 function showAuth(t){
  loginForm.style.display=t==="login"?"block":"none";
  createForm.style.display=t==="create"?"block":"none";
  msg.textContent="";checkRoles();
+}
+function previewPhoto(fileId,imgId){
+ const file=document.getElementById(fileId).files[0];
+ const img=document.getElementById(imgId);
+ if(file){img.src=URL.createObjectURL(file);img.style.display="block";}
+}
+async function uploadPhoto(fileId){
+ const file=document.getElementById(fileId).files[0];
+ if(!file)return "";
+ dashMsg.textContent="Uploading photo...";
+ const clean=file.name.replace(/[^a-zA-Z0-9.]/g,"_");
+ const path=Date.now()+"_"+clean;
+ const {error}=await db.storage.from("church-photos").upload(path,file);
+ if(error)throw error;
+ const {data}=db.storage.from("church-photos").getPublicUrl(path);
+ return data.publicUrl;
 }
 async function checkRoles(){
  const {data,error}=await db.from("church_users").select("username,role");
@@ -279,23 +297,44 @@ async function accSave(){
    accNewPass.value="";
  }
  dashMsg.textContent="Saved successfully";
- let {data}=await db.from("church_users").select("*").eq("id",me.id).single();
  who.textContent="Logged in: "+accName.value.trim()+" | Role: "+currentRole;
 }
 async function logout(){await db.auth.signOut();location.reload();}
 function canEdit(){return ["owner","admin","editor"].includes(currentRole);}
 function blocked(){dashMsg.textContent="Viewer cannot post or delete.";}
 async function addAnnouncement(){if(!canEdit())return blocked();const {error}=await db.from("church_announcements").insert({message:annText.value});dashMsg.textContent=error?error.message:"Announcement posted";annText.value="";}
-async function addEvent(){if(!canEdit())return blocked();const {error}=await db.from("church_events").insert({title:evTitle.value,date_text:evDate.value,description:evDesc.value,image_url:evImg.value});dashMsg.textContent=error?error.message:"Event posted";loadAll();}
-async function addSermon(){if(!canEdit())return blocked();const {error}=await db.from("church_sermons").insert({title:seTitle.value,preacher:sePreacher.value,description:seDesc.value,video_url:seVideo.value,image_url:seImg.value});dashMsg.textContent=error?error.message:"Sermon posted";loadAll();}
-async function addGallery(){if(!canEdit())return blocked();const {error}=await db.from("church_gallery").insert({image_url:gaImg.value,caption:gaCap.value});dashMsg.textContent=error?error.message:"Photo posted";loadAll();}
+async function addEvent(){
+ if(!canEdit())return blocked();
+ try{
+  const img=await uploadPhoto("evFile");
+  const {error}=await db.from("church_events").insert({title:evTitle.value,date_text:evDate.value,description:evDesc.value,image_url:img});
+  dashMsg.textContent=error?error.message:"Event posted";loadAll();
+ }catch(e){dashMsg.textContent="Photo upload failed: "+e.message;}
+}
+async function addSermon(){
+ if(!canEdit())return blocked();
+ try{
+  const img=await uploadPhoto("seFile");
+  const {error}=await db.from("church_sermons").insert({title:seTitle.value,preacher:sePreacher.value,description:seDesc.value,video_url:seVideo.value,image_url:img});
+  dashMsg.textContent=error?error.message:"Sermon posted";loadAll();
+ }catch(e){dashMsg.textContent="Photo upload failed: "+e.message;}
+}
+async function addGallery(){
+ if(!canEdit())return blocked();
+ if(!gaFile.files[0]){dashMsg.textContent="Choose a photo from files first";return;}
+ try{
+  const img=await uploadPhoto("gaFile");
+  const {error}=await db.from("church_gallery").insert({image_url:img,caption:gaCap.value});
+  dashMsg.textContent=error?error.message:"Photo posted";loadAll();
+ }catch(e){dashMsg.textContent="Photo upload failed: "+e.message;}
+}
 async function addTestimony(){if(!canEdit())return blocked();const {error}=await db.from("church_testimonies").insert({name:teName.value,message:teMsg.value});dashMsg.textContent=error?error.message:"Testimony posted";loadAll();}
 async function del(table,id){if(!canEdit())return blocked();await db.from(table).delete().eq("id",id);loadAll();}
 async function loadAll(){
  let e=await db.from("church_events").select("*").order("id",{ascending:false});
  eventList.innerHTML=(e.data||[]).map(x=>`<div class="item">${x.image_url?`<img src="${x.image_url}">`:""}<b>${x.title||""}</b><br>${x.date_text||""}<br>${x.description||""}<button class="red" onclick="del('church_events',${x.id})">Delete</button></div>`).join("");
  let s=await db.from("church_sermons").select("*").order("id",{ascending:false});
- sermonList.innerHTML=(s.data||[]).map(x=>`<div class="item"><b>${x.title||""}</b><br>${x.preacher||""}<button class="red" onclick="del('church_sermons',${x.id})">Delete</button></div>`).join("");
+ sermonList.innerHTML=(s.data||[]).map(x=>`<div class="item">${x.image_url?`<img src="${x.image_url}">`:""}<b>${x.title||""}</b><br>${x.preacher||""}<button class="red" onclick="del('church_sermons',${x.id})">Delete</button></div>`).join("");
  let g=await db.from("church_gallery").select("*").order("id",{ascending:false});
  galleryList.innerHTML=(g.data||[]).map(x=>`<div class="item"><img src="${x.image_url}">${x.caption||""}<button class="red" onclick="del('church_gallery',${x.id})">Delete</button></div>`).join("");
  let t=await db.from("church_testimonies").select("*").order("id",{ascending:false});
