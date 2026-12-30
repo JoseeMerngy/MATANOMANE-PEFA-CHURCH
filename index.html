@@ -231,7 +231,8 @@ async function countVisit(){
   id=crypto.randomUUID();
   localStorage.setItem("pefa_visitor",id);
  }
- await db.from("church_visits").upsert({visitor_id:id},{onConflict:"visitor_id",ignoreDuplicates:true});
+ const {error}=await db.from("church_visits").insert({visitor_id:id});
+ if(error) console.log(error.message);
 }
 async function checkMe(){
  const {data}=await db.auth.getSession();
