@@ -35,6 +35,9 @@ main{padding-top:66px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
 .card{background:#12121b;padding:24px;border-radius:6px;border:1px solid #262633;border-top:3px solid #c9a227;line-height:1.65}
 .card img{width:100%;height:auto;max-height:560px;object-fit:contain;background:#000;border-radius:4px;margin-bottom:12px;cursor:pointer}
+.card video{width:100%;max-height:560px;background:#000;border-radius:4px;margin-bottom:12px}
+.card audio{width:100%;margin-bottom:12px}
+.card a.fileLink{color:#c9a227;font-weight:bold}
 h2{font-size:34px;text-align:center;font-family:Georgia,serif;letter-spacing:1px}h2 span{color:#c9a227}
 .sub{text-align:center;color:#bbb;margin:10px 0;line-height:1.6}.gold{color:#c9a227;font-weight:bold}
 .count{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
@@ -95,7 +98,7 @@ M-Pesa: <a href="#" onclick="go('mpesa');return false">0725648824</a><br>
 <p class="sub">Login, edit your username or password, then Save.</p>
 <div class="card" style="max-width:560px;margin:auto">
 <div id="accLogin">
-<label>GMAIL</label><input id="accEmail" placeholder="Your Gmail">
+<label>USERNAME OR GMAIL</label><input id="accEmail" placeholder="Username, or Gmail for Admin">
 <label>PASSWORD</label><input id="accPass" type="password" placeholder="Your password">
 <button class="btn" style="width:100%" onclick="accSignIn()">Login</button>
 <p class="sub">No account? Create it in Admin page first.</p>
@@ -104,6 +107,7 @@ M-Pesa: <a href="#" onclick="go('mpesa');return false">0725648824</a><br>
 <div id="accEdit" style="display:none">
 <p class="sub" id="accWho"></p>
 <label>USERNAME</label><input id="accName" placeholder="Username">
+<label>PHONE</label><input id="accPhone" placeholder="Phone">
 <label>ROLE (cannot change)</label><input id="accRole" disabled>
 <label>NEW PASSWORD (leave empty if not changing)</label><input id="accNewPass" type="password" placeholder="New password">
 <button class="btn" style="width:100%" onclick="accSave()">Save Details</button>
@@ -213,19 +217,35 @@ function goBack(){
 function toastMsg(t){toast.textContent=t;toast.style.display="block";setTimeout(()=>toast.style.display="none",2600);}
 function copyText(t){navigator.clipboard.writeText(t);toastMsg("Copied");}
 function openImg(src){lightImg.src=src;lightbox.style.display="flex";}
+function mediaHTML(url){
+ if(!url)return"";
+ let u=url.toLowerCase().split("?")[0];
+ if(/\.(jpg|jpeg|png|gif|webp|bmp|svg)$/.test(u))return`<img src="${url}" onclick="openImg('${url}')">`;
+ if(/\.(mp4|webm|mov|mkv|avi|3gp)$/.test(u))return`<video src="${url}" controls playsinline preload="metadata"></video>`;
+ if(/\.(mp3|wav|ogg|m4a|aac)$/.test(u))return`<audio src="${url}" controls></audio>`;
+ return`<a class="fileLink" href="${url}" target="_blank">📄 Open / Download File</a><br><br>`;
+}
 async function checkMe(){
  const {data}=await db.auth.getSession();
  if(!data.session){me=null;accLogin.style.display="block";accEdit.style.display="none";return;}
  me=data.session.user;
  let {data:prof}=await db.from("church_users").select("*").eq("id",me.id).single();
+ if(prof?.status==="removed"){await db.auth.signOut();me=null;accMsg.textContent="You were removed by Owner.";checkMe();return;}
  accLogin.style.display="none";accEdit.style.display="block";
  accName.value=(prof?.username||"").split("@")[0];
- accRole.value=prof?.role||"viewer";
+ accPhone.value=prof?.phone||"";
+ accRole.value=prof?.role==="viewer"?"member":(prof?.role||"member");
  accWho.textContent="Logged in as "+accName.value;
 }
 async function accSignIn(){
  accMsg.textContent="Logging in...";
- const {error}=await db.auth.signInWithPassword({email:accEmail.value.trim().toLowerCase(),password:accPass.value});
+ let id=accEmail.value.trim().toLowerCase(),email=id;
+ if(!id.includes("@")){
+   let {data}=await db.from("church_users").select("*").eq("username",id.replace(/[^a-z0-9._]/g,"")).single();
+   if(!data){accMsg.textContent="Username not found";return;}
+   email=data.login_email||id+"@pefa-matanomane.local";
+ }
+ const {error}=await db.auth.signInWithPassword({email:email,password:accPass.value});
  if(error){accMsg.textContent=error.message;return;}
  accMsg.textContent="Logged in";checkMe();
 }
@@ -233,7 +253,7 @@ async function accSave(){
  if(!me)return;
  if(!accName.value.trim()){accMsg.textContent="Username cannot be empty";return;}
  accMsg.textContent="Saving...";
- const {error}=await db.from("church_users").update({username:accName.value.trim()}).eq("id",me.id);
+ const {error}=await db.from("church_users").update({username:accName.value.trim().toLowerCase().replace(/[^a-z0-9._]/g,""),phone:accPhone.value}).eq("id",me.id);
  if(error){accMsg.textContent=error.message;return;}
  if(accNewPass.value){
    const r=await db.auth.updateUser({password:accNewPass.value});
@@ -257,13 +277,13 @@ function installApp(){toggleMenu(false);if(installPrompt)installPrompt.prompt();
 function sendPrayer(){if(!pText.value)return alert("Write prayer request");window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Prayer Request\nName:${pName.value}\nPhone:${pPhone.value}\nType:${pType.value}\n${pText.value}`)}`);}
 function planVisit(){window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello, my name is ${vName.value}. I plan to visit on ${vDate.value}.`)}`);}
 function renderEvents(){const q=(searchEvent.value||"").toLowerCase();const list=allEvents.filter(e=>(e.title||"").toLowerCase().includes(q));
-eventList.innerHTML=list.length?list.map(e=>`<div class="card">${e.image_url?`<img src="${e.image_url}" onclick="openImg('${e.image_url}')">`:""}<h3>${e.title||""}</h3><p class="gold">${e.date_text||""}</p><p>${e.description||""}</p></div>`).join(""):`<div class="card">No upcoming events yet.</div>`;}
+eventList.innerHTML=list.length?list.map(e=>`<div class="card">${mediaHTML(e.image_url)}<h3>${e.title||""}</h3><p class="gold">${e.date_text||""}</p><p>${e.description||""}</p></div>`).join(""):`<div class="card">No upcoming events yet.</div>`;}
 async function loadAll(){
 let e=await db.from("church_events").select("*").order("id",{ascending:false});allEvents=e.data||[];renderEvents();
 let g=await db.from("church_gallery").select("*").order("id",{ascending:false});
-if(g.data?.length)galleryList.innerHTML=g.data.map(x=>`<div class="card"><img src="${x.image_url}" onclick="openImg('${x.image_url}')"><p>${x.caption||""}</p></div>`).join("");
+if(g.data?.length)galleryList.innerHTML=g.data.map(x=>`<div class="card">${mediaHTML(x.image_url)}<p>${x.caption||""}</p></div>`).join("");
 let s=await db.from("church_sermons").select("*").order("id",{ascending:false});
-if(s.data?.length)sermonList.innerHTML=s.data.map(x=>`<div class="card">${x.image_url?`<img src="${x.image_url}">`:""}<h3>${x.title||""}</h3><p class="gold">${x.preacher||""}</p><p>${x.description||""}</p>${x.video_url?`<br><a class="btn" target="_blank" href="${x.video_url}">Watch Sermon</a>`:""}</div>`).join("");
+if(s.data?.length)sermonList.innerHTML=s.data.map(x=>`<div class="card">${mediaHTML(x.image_url)}<h3>${x.title||""}</h3><p class="gold">${x.preacher||""}</p><p>${x.description||""}</p>${x.video_url?`<br><a class="btn" target="_blank" href="${x.video_url}">Watch Sermon</a>`:""}</div>`).join("");
 let t=await db.from("church_testimonies").select("*").order("id",{ascending:false});
 if(t.data?.length)testimonyList.innerHTML=t.data.map(x=>`<div class="card">"${x.message||""}"<p class="gold">- ${x.name||""}</p></div>`).join("");
 let a=await db.from("church_announcements").select("*").order("id",{ascending:false}).limit(1);
