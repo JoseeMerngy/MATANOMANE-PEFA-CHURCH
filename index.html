@@ -3,22 +3,29 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PEFA Church Matanomane</title>
 <meta name="theme-color" content="#050508">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
 body{background:#0a0a0f;color:#fff}body.big{font-size:20px}
-header{position:fixed;top:0;left:0;right:0;z-index:50;background:#050508;border-bottom:2px solid #c9a227;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+header{position:fixed;top:0;left:0;right:0;z-index:50;background:#050508;border-bottom:2px solid #c9a227;padding:8px 16px;display:flex;justify-content:space-between;align-items:center}
 .burger{font-size:28px;background:none;border:0;color:#c9a227;cursor:pointer}
-.logo{font-weight:bold;letter-spacing:2px;text-align:center;font-size:14px;line-height:1.4}.logo span{color:#c9a227}
+.logoWrap{display:flex;align-items:center;gap:10px}
+.logoWrap img{width:46px;height:46px;object-fit:cover;border-radius:50%;border:1px solid #c9a227}
+.logo{font-weight:bold;letter-spacing:2px;font-size:13px;line-height:1.4}.logo span{color:#c9a227}
 .waTop{background:#128c4a;color:#fff;padding:10px 14px;border-radius:4px;text-decoration:none;font-weight:bold;font-size:13px}
 #menu{position:fixed;top:0;left:-300px;width:280px;height:100%;background:#0d0d14;z-index:100;transition:.3s;padding:22px;overflow:auto;border-right:2px solid #c9a227}
-#menu.open{left:0}#menu h3{color:#c9a227;margin-bottom:18px;letter-spacing:1px}
+#menu.open{left:0}#menu img{width:90px;height:90px;object-fit:cover;border-radius:50%;border:2px solid #c9a227;display:block;margin-bottom:14px}
+#menu h3{color:#c9a227;margin-bottom:18px;letter-spacing:1px}
 #menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:14px 8px;border-bottom:1px solid #222;font-size:15px;cursor:pointer}
 #menu button:hover{background:#c9a227;color:#000}
 #overlay{display:none;position:fixed;inset:0;background:#000a;z-index:90}
-main{padding-top:64px}
+main{padding-top:66px}
 .page{display:none;padding:38px 20px 70px;max-width:1100px;margin:auto;min-height:100vh}.page.active{display:block}
-.hero{min-height:calc(100vh - 64px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;background:linear-gradient(rgba(0,0,0,.62),rgba(10,10,15,.97)),url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1800') center/cover}
+.hero{min-height:calc(100vh - 66px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;background:linear-gradient(rgba(0,0,0,.62),rgba(10,10,15,.97)),url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1800') center/cover}
+.heroLogo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid #c9a227;margin-bottom:20px}
 .hero h1{font-size:clamp(38px,8vw,72px);line-height:1.05;letter-spacing:1px;font-family:Georgia,serif}.hero h1 span{color:#c9a227}
 .announce{background:#c9a227;color:#000;font-weight:bold;text-align:center;padding:11px}
 .btn{background:#c9a227;color:#000;padding:14px 24px;border-radius:4px;border:1px solid #c9a227;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;margin:5px;letter-spacing:.5px;text-transform:uppercase;font-size:13px}
@@ -44,11 +51,13 @@ footer{text-align:center;color:#999;padding:28px;border-top:1px solid #222}
 <body>
 <header>
 <button class="burger" onclick="toggleMenu(true)">☰</button>
-<div class="logo">PEFA CHURCH<br><span>MATANOMANE</span></div>
+<div class="logoWrap"><img src="logo.png" alt="PEFA Logo">
+<div class="logo">PEFA CHURCH<br><span>MATANOMANE</span></div></div>
 <a class="waTop" target="_blank" href="https://wa.me/254729474986?text=Hello%20PEFA%20Church%20Matanomane">WhatsApp</a>
 </header>
 <div id="overlay" onclick="toggleMenu(false)"></div>
 <nav id="menu">
+<img src="logo.png" alt="PEFA Logo">
 <h3>PEFA MATANOMANE</h3>
 <button onclick="go('home')">Home</button>
 <button onclick="go('about')">About Us</button>
@@ -67,9 +76,9 @@ footer{text-align:center;color:#999;padding:28px;border-top:1px solid #222}
 </nav>
 <main>
 <div class="announce" id="announce">Welcome to PEFA Church Matanomane</div>
-
 <section class="page active" id="home" style="max-width:none;padding:0">
 <div class="hero">
+<img class="heroLogo" src="logo.png" alt="PEFA Church Matanomane Logo">
 <p class="gold" style="letter-spacing:4px">WELCOME HOME</p>
 <h1>PEFA CHURCH<br><span>MATANOMANE</span></h1>
 <p style="line-height:1.7;max-width:650px;margin:16px">Pentecostal Evangelistic Fellowship of Africa</p>
