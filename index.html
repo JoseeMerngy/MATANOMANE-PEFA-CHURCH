@@ -102,16 +102,13 @@ footer{text-align:center;color:#999;padding:28px;border-top:1px solid #222}
 <button onclick="document.body.classList.toggle('big')">Big Text</button>
 </div>
 </div></section>
-
 <section class="page" id="about"><h2>About <span>Us</span></h2><p class="sub">PEFA Church Matanomane</p>
 <div class="grid">
 <div class="card"><h3 class="gold">Who We Are</h3><p>Pentecostal Evangelistic Fellowship of Africa, Matanomane.</p></div>
 <div class="card"><h3 class="gold">Matthew 24:14</h3><p>And this gospel of the kingdom will be preached in the whole world as a testimony to all nations.</p></div>
 <div class="card"><h3 class="gold">Matthew 28:19-20</h3><p>Go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit.</p></div>
 </div></section>
-
 <section class="page" id="services"><h2>Our <span>Services</span></h2><div class="grid" id="serviceGrid"></div></section>
-
 <section class="page" id="ministries"><h2>Our <span>Ministries</span></h2><div class="grid">
 <div class="card"><h3>Youth Ministry</h3></div>
 <div class="card"><h3>Women Ministry</h3><p>Wednesday 4:00pm - 5:30pm</p></div>
@@ -121,7 +118,6 @@ footer{text-align:center;color:#999;padding:28px;border-top:1px solid #222}
 <div class="card"><h3>Prayers</h3><p>Friday 4:00pm - 5:30pm</p></div>
 <div class="card"><h3>Evangelism</h3></div>
 </div></section>
-
 <section class="page" id="directors"><h2>Ministry <span>Directors</span></h2><p class="sub">PEFA Church, Malindi South District</p><div class="grid">
 <div class="card"><p class="gold">Men</p><h3>Bro. Nelson Ndoro</h3></div>
 <div class="card"><p class="gold">Women</p><h3>Rev. Margaret Kolani</h3></div>
@@ -129,41 +125,32 @@ footer{text-align:center;color:#999;padding:28px;border-top:1px solid #222}
 <div class="card"><p class="gold">Children</p><h3>Sis. Sharlet Mwatsuma</h3></div>
 <div class="card"><p class="gold">District Evangelism</p><h3>Ev. Joseph Kazungu</h3></div>
 </div></section>
-
 <section class="page" id="events"><h2>Upcoming <span>Events</span></h2>
 <input id="searchEvent" placeholder="Search event..." oninput="renderEvents()">
 <div class="grid" id="eventList"><div class="card">No upcoming events yet.</div></div></section>
-
 <section class="page" id="sermons"><h2>Latest <span>Sermons</span></h2>
 <div class="grid" id="sermonList"><div class="card">Sermons coming soon.</div></div></section>
-
 <section class="page" id="gallery"><h2>Church <span>Gallery</span></h2>
 <div class="grid" id="galleryList"><div class="card">Photos coming soon.</div></div></section>
-
 <section class="page" id="testimonies"><h2>Testimonies</h2>
 <div class="grid" id="testimonyList"><div class="card">Testimonies coming soon.</div></div></section>
-
 <section class="page" id="mpesa"><h2>M-Pesa Church <span>Number</span></h2>
 <div class="card" style="text-align:center">
 <h3 class="gold" style="font-size:38px;margin:16px">0725648824</h3>
 <button class="btn" onclick="copyText('0725648824')">Copy Number</button></div></section>
-
 <section class="page" id="prayer"><h2>Prayer <span>Request</span></h2>
 <input id="pName" placeholder="Your name"><input id="pPhone" placeholder="Your phone">
 <select id="pType"><option>General Prayer</option><option>Healing</option><option>Family</option><option>Job / Business</option><option>Deliverance</option><option>Thanksgiving</option></select>
 <textarea id="pText" rows="4" placeholder="Your prayer request"></textarea>
 <button class="btn green" onclick="sendPrayer()">Send to WhatsApp</button></section>
-
 <section class="page" id="visitor"><h2>New <span>Visitor</span></h2>
 <input id="vName" placeholder="Your name"><input id="vDate" type="date">
 <button class="btn" onclick="planVisit()">I Am Coming</button></section>
-
 <section class="page" id="faq"><h2>FAQ</h2>
 <details><summary>What time are Sunday services?</summary><p>Sunday School 8-10am, English 8-9am, Youth 9-10am, 1st Service 10-10:30am, 2nd Service 10:30am-1pm.</p></details>
 <details><summary>Where is the church?</summary><p>Tap Location in the menu and open directions.</p></details>
 <details><summary>What is the M-Pesa number?</summary><p>0725648824</p></details>
 <details><summary>How do I contact the church?</summary><p>WhatsApp 0729474986.</p></details></section>
-
 <section class="page" id="contact"><h2>Location / <span>Contact</span></h2>
 <div class="card" style="text-align:center"><h3 class="gold">PEFA Church Matanomane</h3><br>
 <a class="btn" target="_blank" href="https://maps.app.goo.gl/mpDD7aAFzrtdydGB6">Open Directions</a><br>
@@ -205,7 +192,7 @@ let diff=n.dt-now;d.textContent=Math.floor(diff/864e5);h.textContent=Math.floor(
 setInterval(tick,1000);tick();
 function shareSite(){if(navigator.share)navigator.share({title:"PEFA Church Matanomane",url:location.href});else copyText(location.href);}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;});
-function installApp(){if(installPrompt)installPrompt.prompt();else toastMsg("Tap browser menu, then Add to Home Screen");}
+function installApp(){if(installPrompt)installPrompt.prompt();else toastMsg("Tap Chrome menu ⋮ then Install App");}
 function sendPrayer(){if(!pText.value)return alert("Write prayer request");window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Prayer Request\nName:${pName.value}\nPhone:${pPhone.value}\nType:${pType.value}\n${pText.value}`)}`);}
 function planVisit(){window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`Hello, my name is ${vName.value}. I plan to visit on ${vDate.value}.`)}`);}
 function renderEvents(){const q=(searchEvent.value||"").toLowerCase();const list=allEvents.filter(e=>(e.title||"").toLowerCase().includes(q));
@@ -223,5 +210,6 @@ if(a.data?.length)announce.textContent=a.data[0].message;}
 db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);loadAll();
 ["church_events","church_gallery","church_sermons","church_testimonies","church_announcements"].forEach(table=>{
 db.channel(table).on("postgres_changes",{event:"*",schema:"public",table},loadAll).subscribe();});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 </script>
 </body></html>
